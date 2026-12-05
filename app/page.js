@@ -1,3 +1,4 @@
+import QuickSectionNav from "../components/QuickSectionNav";
 import ScrollReveal from "../components/ScrollReveal";
 import Header from "../components/Header";
 import Hero from "../components/Hero";
@@ -18,6 +19,7 @@ export default function HomePage() {
       <ScrollReveal />
       <Header />
       <Hero />
+      <QuickSectionNav />
       <VisiMisi />
       <Tentang />
       <Divisi />

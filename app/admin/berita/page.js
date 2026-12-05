@@ -80,8 +80,29 @@ export default function AdminBeritaPage() {
   return (
     <div className="admin-page">
       <div className="admin-page-head">
-        <h1>Berita</h1>
-        <p>Kelola artikel/berita RISPI — draft tidak tampil di website publik.</p>
+        <h1>Berita &amp; CMS Blogger</h1>
+        <p>
+          Penulisan dan penerbitan artikel berita utama dikelola melalui Blogger. Daftar di bawah
+          ini menampilkan arsip artikel lama di Supabase agar URL lama tetap kompatibel.
+        </p>
+      </div>
+      <div className="admin-section-block" style={{ marginBottom: 20 }}>
+        <p className="admin-empty-note" style={{ marginBottom: 10 }}>
+          Gunakan dashboard Blogger untuk menulis, menyunting, dan mempublikasikan berita baru.
+        </p>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <a
+            href="https://www.blogger.com"
+            target="_blank"
+            rel="noreferrer"
+            className="edit-btn"
+          >
+            Buka Blogger &#8599;
+          </a>
+          <a href="/berita" target="_blank" rel="noreferrer" className="edit-btn outline">
+            Lihat Halaman Berita Publik &#8599;
+          </a>
+        </div>
       </div>
 
       <button className="edit-btn" onClick={createArticle} style={{ marginBottom: 24 }}>

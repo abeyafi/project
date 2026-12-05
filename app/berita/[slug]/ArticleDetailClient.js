@@ -46,6 +46,11 @@ export default function ArticleDetailClient({ article, relatedPosts = [] }) {
       <Header />
       <section className="berita-detail">
         <div className="berita-detail-inner">
+          <div className="berita-detail-top-nav">
+            <a href="/berita" className="berita-back">
+              &larr; Kembali ke berita
+            </a>
+          </div>
           <span className="section-eyebrow on-paper">{article.labels[0] || "Berita"}</span>
           <h1 className="section-title on-paper reveal berita-detail-title">{article.title}</h1>
 

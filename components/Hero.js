@@ -67,6 +67,9 @@ export default function Hero() {
           <a href="/#kalender" className="btn-outline">
             Lihat Kegiatan
           </a>
+          <a href="/berita" className="btn-ghost-link">
+            Portal Berita &rarr;
+          </a>
         </div>
         <div className="hero-meta hero-in hero-in-3">
           <div>

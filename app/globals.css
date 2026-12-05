@@ -265,7 +265,7 @@
 .section-title.on-paper{ color: var(--navy); }
   p.section-sub.on-paper{ color: var(--ink-muted); }
 
-  .kalender-grid{ display:grid; grid-template-columns: 1.15fr 0.85fr; gap:28px; align-items:start; }
+  .kalender-grid{ display:grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap:28px; align-items:start; }
 
   .cal-card{
     background: var(--white); border:1px solid var(--hairline);
@@ -327,8 +327,16 @@
   .detail-empty span{ display:block; font-family: var(--font-serif); font-size:34px; color: rgba(255,255,255,0.28); margin-bottom:10px; }
 
   @media (max-width: 880px){
-    .kalender-grid{ grid-template-columns:1fr; }
-    .cal-card{ padding:22px 18px 16px; }
+    section.kalender{ padding: 72px 16px 84px; }
+    .kalender-grid{ grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .kalender-side, .cal-card, .detail-card, .upcoming{ min-width: 0; max-width: 100%; }
+    .cal-card{ padding: 20px 14px 14px; }
+    .cal-days{ gap: 2px; }
+    .cal-cell{ min-width: 0; font-size: 13px; border-radius: 3px; }
+    .detail-card{ padding: 20px 16px; min-height: auto; overflow-wrap: anywhere; }
+    .upcoming-item{ padding: 10px 12px; gap: 12px; }
+    .upcoming-text{ min-width: 0; }
+    .upcoming-title, .upcoming-meta{ overflow-wrap: anywhere; }
   }
 
   /* ===== BSO ===== */
@@ -1204,7 +1212,8 @@ section[id]{ scroll-margin-top: 86px; }
 
 /* 1. Menu mobile: burger harus di atas backdrop, panel tidak ikut blur */
 .nav-inner{ position:relative; z-index:96; }
-header.masthead.menu-open .nav-inner{ background: var(--paper); }
+header.masthead.menu-open{ z-index: 95; backdrop-filter: none; background: var(--paper); }
+header.masthead.menu-open .nav-inner{ background: var(--paper); position: relative; z-index: 96; }
 .mobile-panel{ position:relative; z-index:95; }
 .mobile-panel a{ min-height:48px; display:flex; align-items:center; }
 
@@ -1268,3 +1277,101 @@ button.cal-cell.has-event.is-selected:hover{
 .footer-login{ display:inline-block; padding:12px 6px; }
 .brand-sub, .cal-weekdays span, .stamp-caption, .footer-col-title, .kontak-label{ font-size:11.5px; }
 .footer-col-title{ color: rgba(255,255,255,0.62); }
+
+/* ==================================================================
+   Tampilan Fresh & Fitur Navigasi Pintas (Quick Section Nav)
+   ================================================================== */
+.btn-ghost-link{
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--navy);
+  border-radius: 4px;
+  transition: background .18s ease, color .18s ease;
+}
+.btn-ghost-link:hover{
+  background: rgba(11,31,58,0.06);
+  color: var(--red-dark);
+}
+
+.quick-jump-wrap{
+  position: sticky;
+  top: 68px;
+  z-index: 40;
+  background: rgba(247,245,240,0.88);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.quick-jump-inner{
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.quick-jump-tag{
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+.quick-jump-track{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 1px;
+}
+.quick-jump-track::-webkit-scrollbar{ display: none; }
+.quick-jump-pill{
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--navy);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .15s ease;
+}
+.quick-jump-pill:hover{
+  border-color: var(--navy);
+  transform: translateY(-1px);
+}
+.quick-jump-pill.is-active{
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+
+.visimisi-card,
+.feature-card,
+.bso-detail{
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.visimisi-card:hover,
+.feature-card:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(11,31,58,0.07);
+}
+
+@media (max-width: 640px){
+  .quick-jump-wrap{ top: 64px; }
+  .quick-jump-inner{ padding: 8px 16px; gap: 8px; }
+  .quick-jump-tag{ display: none; }
+  .quick-jump-pill{ min-height: 36px; padding: 0 12px; font-size: 12px; }
+}

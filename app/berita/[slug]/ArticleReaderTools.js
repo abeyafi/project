@@ -30,6 +30,31 @@ export function ReadingProgressBar() {
   );
 }
 
+export function ReaderFontToggle() {
+  const [large, setLarge] = useState(false);
+
+  useEffect(() => {
+    const el = document.querySelector(".berita-detail-content");
+    if (!el) return;
+    if (large) {
+      el.classList.add("is-large-text");
+    } else {
+      el.classList.remove("is-large-text");
+    }
+  }, [large]);
+
+  return (
+    <button
+      type="button"
+      className={`article-font-btn${large ? " is-active" : ""}`}
+      aria-pressed={large}
+      onClick={() => setLarge((v) => !v)}
+    >
+      {large ? "Teks: Besar (A+)" : "Perbesar Teks (A+)"}
+    </button>
+  );
+}
+
 export function ArticleShareBar({ title, url }) {
   const [copied, setCopied] = useState(false);
 
@@ -70,6 +95,7 @@ export function ArticleShareBar({ title, url }) {
       <button type="button" className="article-share-btn" onClick={copyLink}>
         {copied ? "Tautan Tersalin ✓" : "Salin Tautan"}
       </button>
+      <ReaderFontToggle />
     </div>
   );
 }

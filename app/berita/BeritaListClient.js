@@ -27,8 +27,22 @@ export default function BeritaListClient({
       <Header />
       <section className="berita-page">
         <div className="berita-page-inner">
-          <span className="section-eyebrow on-paper">{eyebrow}</span>
-          <h1 className="section-title on-paper reveal">{heading}</h1>
+          <div className="berita-hero-head">
+            <div>
+              <div className="berita-detail-top-nav" style={{ marginBottom: 10 }}>
+                <a href="/" className="berita-back">&larr; Beranda RISPI</a>
+              </div>
+              <span className="section-eyebrow on-paper">{eyebrow}</span>
+              <h1 className="section-title on-paper reveal">{heading}</h1>
+            </div>
+            {!errorMessage && articles.length > 0 && (
+              <div className="berita-count-badge" aria-label={`Jumlah berita pada halaman ini: ${articles.length}`}>
+                <span>{articles.length} Artikel</span>
+                <span>&middot;</span>
+                <span>Hal. {page}</span>
+              </div>
+            )}
+          </div>
 
           <BeritaSearchBar />
 
@@ -74,13 +88,17 @@ export default function BeritaListClient({
               {featured && (
                 <a className="berita-featured reveal" href={`/berita/${featured.slug}`}>
                   <div className="berita-featured-thumb">
-                    {featured.thumbnail && (
+                    {featured.thumbnail ? (
                       <img
                         src={featured.thumbnail}
                         alt=""
                         decoding="async"
                         draggable="false"
                       />
+                    ) : (
+                      <div className="berita-featured-thumb-empty" aria-hidden="true">
+                        UKK RISPI
+                      </div>
                     )}
                   </div>
                   <div className="berita-featured-body">
@@ -109,7 +127,7 @@ export default function BeritaListClient({
                 {gridArticles.map((a) => (
                   <a className="berita-card reveal" href={`/berita/${a.slug}`} key={a.id}>
                     <div className="berita-card-thumb">
-                      {a.thumbnail && (
+                      {a.thumbnail ? (
                         <img
                           src={a.thumbnail}
                           alt=""
@@ -117,6 +135,10 @@ export default function BeritaListClient({
                           decoding="async"
                           draggable="false"
                         />
+                      ) : (
+                        <div className="berita-card-thumb-empty" aria-hidden="true">
+                          {a.labels?.[0] || "UKK RISPI"}
+                        </div>
                       )}
                     </div>
                     <div className="berita-card-body">

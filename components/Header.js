@@ -78,6 +78,7 @@ export default function Header() {
   const moreActive = MORE_LINKS.some((l) => isActive(l.href));
 
   return (
+    <>
     <header className={`masthead${open ? " menu-open" : ""}`}>
       <div className="masthead-rule"></div>
       <div className="nav-inner">
@@ -144,14 +145,6 @@ export default function Header() {
         </div>
       </div>
 
-      {open && (
-        <div
-          className="mobile-backdrop"
-          aria-hidden="true"
-          onClick={closeMenu}
-        />
-      )}
-
       <div className={`mobile-panel${open ? " is-open" : ""}`}>
         <div className="mobile-panel-inner">
           {MAIN_LINKS.map((link) => (
@@ -178,5 +171,13 @@ export default function Header() {
         </div>
       </div>
     </header>
+    {open && (
+      <div
+        className="mobile-backdrop"
+        aria-hidden="true"
+        onClick={closeMenu}
+      />
+    )}
+    </>
   );
 }

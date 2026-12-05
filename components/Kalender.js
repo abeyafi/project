@@ -105,9 +105,6 @@ export default function Kalender() {
 
   function handleSelectDate(key) {
     setSelectedKey(key);
-    if (typeof window !== "undefined" && window.innerWidth <= 880 && detailRef.current) {
-      detailRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
   }
 
   async function updateEventField(field, value) {

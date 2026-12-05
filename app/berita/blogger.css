@@ -284,3 +284,240 @@
   .berita-detail-content p{ margin-bottom:1.25em; }
   .article-share-btn{ flex:1 1 auto; min-height:42px; }
 }
+
+/* ==================================================================
+   Perapihan Visual & UX Portal Berita (Daftar & Detail)
+   ================================================================== */
+.berita-card{
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.berita-card:hover{
+  transform: translateY(-3px);
+  border-color: var(--navy-soft);
+  box-shadow: 0 12px 26px rgba(11,31,58,0.08);
+}
+.berita-card-thumb{
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.berita-card-thumb img{
+  transition: transform .35s ease;
+}
+.berita-card:hover .berita-card-thumb img{
+  transform: scale(1.03);
+}
+.berita-card-thumb-empty{
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(11,31,58,0.05), rgba(200,30,44,0.06));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy-soft);
+}
+.berita-card-title{
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.berita-card-excerpt{
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.berita-featured-thumb-empty{
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(11,31,58,0.06), rgba(200,30,44,0.07));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy-soft);
+}
+.berita-detail-top-nav{
+  margin-bottom: 18px;
+}
+.berita-detail-top-nav .berita-back{
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.article-share-btn{
+  min-height: 44px;
+}
+
+/* ==================================================================
+   UI/UX Upgrade Portal Berita: Search Bar, Chips, Reader & Mobile
+   ================================================================== */
+.berita-hero-head{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+.berita-count-badge{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--navy);
+}
+.berita-search-box{
+  max-width: 620px;
+  border-radius: 999px;
+  padding: 2px 6px 2px 4px;
+  box-shadow: 0 4px 14px rgba(11,31,58,0.05);
+}
+.berita-search-box:focus-within{
+  border-color: var(--navy);
+  box-shadow: 0 8px 24px rgba(11,31,58,0.12);
+}
+.berita-search-input{
+  min-height: 46px;
+  font-size: 15px;
+}
+.berita-search-clear{
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.berita-search-clear:hover{
+  background: var(--paper);
+}
+.berita-quick-topics{
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.berita-quick-label{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+.berita-quick-chip{
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--white);
+  color: var(--navy);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.berita-quick-chip:hover{
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+.berita-search-toolbar{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.berita-search-reset{
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 4px;
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  color: var(--navy);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.berita-search-reset:hover{
+  border-color: var(--navy);
+}
+.article-font-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: var(--navy);
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.article-font-btn.is-active,
+.article-font-btn:hover{
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+.berita-detail-content.is-large-text{
+  font-size: 19px;
+  line-height: 1.9;
+}
+
+@media (max-width: 640px){
+  section.berita-page,
+  section.berita-detail{
+    padding: 48px 16px 80px;
+  }
+  .berita-search-box{
+    border-radius: 12px;
+    max-width: 100%;
+  }
+  .berita-grid{
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .berita-card-body{
+    padding: 16px;
+  }
+  .article-share-bar{
+    gap: 8px;
+  }
+  .article-share-label{
+    width: 100%;
+    margin-bottom: 2px;
+  }
+  .article-share-btn,
+  .article-font-btn{
+    flex: 1 1 calc(50% - 4px);
+    min-height: 44px;
+  }
+}
