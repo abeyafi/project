@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { supabase } from "../../../lib/supabaseClient";
 import DivisionProgramsClient from "./DivisionProgramsClient";
-import DivisionNews from "./DivisionNews";
 
 // ISR: halaman divisi di-cache 5 menit. Tanpa generateStaticParams, route
 // dinamis di Next 14 tidak ikut ISR.
@@ -40,9 +39,5 @@ export default async function DivisionProgramsPage({ params }) {
   // Kalau Supabase sedang error, serahkan ke komponen klien (ia mencoba lagi).
   if (!error && !division) notFound();
 
-  return (
-    <DivisionProgramsClient params={params} initialDivision={division}>
-      {division ? <DivisionNews division={division} /> : null}
-    </DivisionProgramsClient>
-  );
+  return <DivisionProgramsClient params={params} initialDivision={division} />;
 }
