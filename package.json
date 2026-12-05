@@ -15,5 +15,8 @@
     "@supabase/supabase-js": "^2.45.4",
     "react-easy-crop": "^5.0.8",
     "isomorphic-dompurify": "3.19.0"
+  },
+  "overrides": {
+    "jsdom": "26.1.0"
   }
 }
