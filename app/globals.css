@@ -1300,10 +1300,9 @@ button.cal-cell.has-event.is-selected:hover{
 
 .quick-jump-wrap{
   position: sticky;
-  top: 68px;
+  top: 79px;
   z-index: 40;
-  background: rgba(247,245,240,0.88);
-  backdrop-filter: blur(10px);
+  background: var(--paper);
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
 }
@@ -1370,7 +1369,7 @@ button.cal-cell.has-event.is-selected:hover{
 }
 
 @media (max-width: 640px){
-  .quick-jump-wrap{ top: 64px; }
+  .quick-jump-wrap{ top: 75px; }
   .quick-jump-inner{ padding: 8px 16px; gap: 8px; }
   .quick-jump-tag{ display: none; }
   .quick-jump-pill{ min-height: 36px; padding: 0 12px; font-size: 12px; }
