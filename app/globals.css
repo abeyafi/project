@@ -1300,10 +1300,9 @@ button.cal-cell.has-event.is-selected:hover{
 
 .quick-jump-wrap{
   position: sticky;
-  top: 79px;
+  top: 78px;
   z-index: 40;
   background: var(--paper);
-  border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
 }
 .quick-jump-inner{
