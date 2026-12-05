@@ -5,23 +5,27 @@ import { supabase } from "../../../lib/supabaseClient";
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import ScrollReveal from "../../../components/ScrollReveal";
+import { formatDateID } from "../../../lib/bloggerUtils";
 
-// Tampilan program kerja per divisi (data program diambil di browser agar
-// perubahan admin langsung terlihat). `initialDivision` datang dari server
-// supaya judul tidak berkedip; `children` adalah slot untuk bagian yang
-// dirender di server (berita Blogger per divisi).
-export default function DivisionProgramsClient({ params, initialDivision, children }) {
+export default function DivisionProgramsClient({
+  params,
+  initialDivision,
+  initialPrograms = [],
+  children,
+}) {
   const { divisionSlug } = params;
   const [division, setDivision] = useState(initialDivision ?? undefined);
-  const [programs, setPrograms] = useState([]);
+  const [programs, setPrograms] = useState(initialPrograms);
 
   useEffect(() => {
+    let active = true;
     async function load() {
       const { data: div } = await supabase
         .from("bidang")
         .select("*")
         .eq("slug", divisionSlug)
         .maybeSingle();
+      if (!active) return;
       setDivision(div || null);
       if (div) {
         const { data: progs } = await supabase
@@ -30,10 +34,14 @@ export default function DivisionProgramsClient({ params, initialDivision, childr
           .eq("division_id", div.id)
           .eq("status", "published")
           .order("sort_order");
+        if (!active) return;
         setPrograms(progs || []);
       }
     }
     load();
+    return () => {
+      active = false;
+    };
   }, [divisionSlug]);
 
   return (
@@ -50,7 +58,9 @@ export default function DivisionProgramsClient({ params, initialDivision, childr
             <>
               <span className="section-eyebrow on-paper">Program Kerja</span>
               <h1 className="section-title on-paper reveal">{division.title}</h1>
-              <p className="section-sub" style={{ marginTop: 10, maxWidth: 560 }}>{division.description}</p>
+              <p className="section-sub on-paper" style={{ marginTop: 10, maxWidth: 560 }}>
+                {division.description}
+              </p>
 
               {programs.length === 0 ? (
                 <div className="program-empty-state reveal">
@@ -63,9 +73,15 @@ export default function DivisionProgramsClient({ params, initialDivision, childr
               ) : (
                 <div className="berita-grid reveal">
                   {programs.map((p) => (
-                    <a className="berita-card" href={`/program/${divisionSlug}/${p.slug}`} key={p.id}>
+                    <a
+                      className="berita-card"
+                      href={`/program/${divisionSlug}/${p.slug}`}
+                      key={p.id}
+                    >
                       <div className="berita-card-thumb">
-                        {p.image_url && <img src={p.image_url} alt={p.title}  draggable="false"/>}
+                        {p.image_url && (
+                          <img src={p.image_url} alt={p.title} draggable="false" />
+                        )}
                       </div>
                       <div className="berita-card-body">
                         <span className="berita-card-category">
@@ -73,6 +89,11 @@ export default function DivisionProgramsClient({ params, initialDivision, childr
                         </span>
                         <div className="berita-card-title">{p.title}</div>
                         <p className="berita-card-excerpt">{p.description}</p>
+                        {p.start_date && (
+                          <time className="berita-card-date" dateTime={p.start_date}>
+                            {formatDateID(p.start_date)}
+                          </time>
+                        )}
                       </div>
                     </a>
                   ))}

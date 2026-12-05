@@ -1,30 +1,22 @@
-// Tampilan detail artikel dari Blogger.
-// `article.contentHtml` SUDAH disanitasi di server (lib/blogger.js ->
-// sanitizeArticleHtml, memakai isomorphic-dompurify) sebelum sampai ke
-// sini. Jangan pernah mengirim HTML mentah dari Blogger ke komponen ini.
-//
-// Tidak ada state/efek di browser, jadi komponen ini dirender di server.
-// Artikel lama dari Supabase memakai LegacyArticleClient.js.
-
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import ScrollReveal from "../../../components/ScrollReveal";
 import { SITE_URL } from "../../../lib/site";
 import { formatDateID, labelSlug } from "../../../lib/bloggerUtils";
+import { ArticleShareBar, ReadingProgressBar } from "./ArticleReaderTools";
 import "../blogger.css";
 
-// "<" di-escape agar teks artikel tidak bisa menutup tag <script>.
 function toJsonLd(data) {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
+  return JSON.stringify(data).replace(/</g, "\u003c");
 }
 
-export default function ArticleDetailClient({ article }) {
+export default function ArticleDetailClient({ article, relatedPosts = [] }) {
   const url = `${SITE_URL}/berita/${article.slug}`;
   const showCover = Boolean(article.coverImage) && !article.coverInBody;
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "NewsArticle",
     headline: article.title,
     description: article.excerpt || undefined,
     image: article.coverImage ? [article.coverImage] : undefined,
@@ -45,6 +37,7 @@ export default function ArticleDetailClient({ article }) {
 
   return (
     <>
+      <ReadingProgressBar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
@@ -66,6 +59,8 @@ export default function ArticleDetailClient({ article }) {
             {article.readMinutes > 0 && <span>{article.readMinutes} menit baca</span>}
           </div>
 
+          <ArticleShareBar title={article.title} url={url} />
+
           {showCover && (
             <div className="berita-detail-thumb reveal">
               <img src={article.coverImage} alt={article.title} draggable="false" />
@@ -73,9 +68,6 @@ export default function ArticleDetailClient({ article }) {
           )}
 
           {article.contentHtml ? (
-            // Sengaja TANPA kelas "reveal": ScrollReveal memakai threshold 15%,
-            // sehingga artikel yang tinggi tidak akan pernah dianggap terlihat
-            // dan isinya tetap transparan.
             <div
               className="berita-detail-content"
               dangerouslySetInnerHTML={{ __html: article.contentHtml }}
@@ -87,6 +79,8 @@ export default function ArticleDetailClient({ article }) {
           )}
 
           <div className="berita-detail-footer">
+            <ArticleShareBar title={article.title} url={url} />
+
             {article.labels.length > 0 && (
               <nav className="berita-detail-labels" aria-label="Kategori artikel">
                 {article.labels.map((name) => {
@@ -103,10 +97,43 @@ export default function ArticleDetailClient({ article }) {
                 })}
               </nav>
             )}
+
             <a href="/berita" className="berita-back">
               &larr; Semua berita
             </a>
           </div>
+
+          {relatedPosts.length > 0 && (
+            <aside className="berita-related" aria-label="Baca juga">
+              <div className="berita-related-head">Baca Juga</div>
+              <div className="berita-grid" style={{ marginTop: 18 }}>
+                {relatedPosts.map((rel) => (
+                  <a className="berita-card" href={`/berita/${rel.slug}`} key={rel.id}>
+                    <div className="berita-card-thumb">
+                      {rel.thumbnail && (
+                        <img
+                          src={rel.thumbnail}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          draggable="false"
+                        />
+                      )}
+                    </div>
+                    <div className="berita-card-body">
+                      <span className="berita-card-category">{rel.labels?.[0] || "Berita"}</span>
+                      <div className="berita-card-title">{rel.title}</div>
+                      {rel.publishedAt && (
+                        <time className="berita-card-date" dateTime={rel.publishedAt}>
+                          {formatDateID(rel.publishedAt)}
+                        </time>
+                      )}
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </aside>
+          )}
         </div>
       </section>
       <Footer />

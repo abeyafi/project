@@ -1,10 +1,7 @@
-// Tampilan daftar berita (dipakai oleh /berita dan /kategori/[label]).
-// Data datang dari Blogger lewat props -- komponen ini tidak mengambil
-// data sendiri dan tidak butuh state di browser, jadi dirender di server.
-
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import ScrollReveal from "../../components/ScrollReveal";
+import BeritaSearchBar from "./BeritaSearchBar";
 import { formatDateID, pageHref } from "../../lib/bloggerUtils";
 import "./blogger.css";
 
@@ -20,6 +17,10 @@ export default function BeritaListClient({
   emptyMessage = "Belum ada berita yang dipublikasikan.",
   errorMessage = null,
 }) {
+  const showFeatured = page === 1 && !activeLabelSlug && articles.length > 1;
+  const featured = showFeatured ? articles[0] : null;
+  const gridArticles = showFeatured ? articles.slice(1) : articles;
+
   return (
     <>
       <ScrollReveal />
@@ -28,6 +29,8 @@ export default function BeritaListClient({
         <div className="berita-page-inner">
           <span className="section-eyebrow on-paper">{eyebrow}</span>
           <h1 className="section-title on-paper reveal">{heading}</h1>
+
+          <BeritaSearchBar />
 
           {labels.length > 0 && (
             <nav className="berita-labels" aria-label="Kategori berita">
@@ -67,33 +70,76 @@ export default function BeritaListClient({
               <p>{emptyMessage}</p>
             </div>
           ) : (
-            <div className="berita-grid">
-              {articles.map((a) => (
-                <a className="berita-card reveal" href={`/berita/${a.slug}`} key={a.id}>
-                  <div className="berita-card-thumb">
-                    {a.thumbnail && (
+            <>
+              {featured && (
+                <a className="berita-featured reveal" href={`/berita/${featured.slug}`}>
+                  <div className="berita-featured-thumb">
+                    {featured.thumbnail && (
                       <img
-                        src={a.thumbnail}
+                        src={featured.thumbnail}
                         alt=""
-                        loading="lazy"
                         decoding="async"
                         draggable="false"
                       />
                     )}
                   </div>
-                  <div className="berita-card-body">
-                    <span className="berita-card-category">{a.labels[0] || "Berita"}</span>
-                    <div className="berita-card-title">{a.title}</div>
-                    {a.excerpt && <p className="berita-card-excerpt">{a.excerpt}</p>}
-                    {a.publishedAt && (
-                      <time className="berita-card-date" dateTime={a.publishedAt}>
-                        {formatDateID(a.publishedAt)}
-                      </time>
+                  <div className="berita-featured-body">
+                    <span className="berita-card-category">
+                      Sorotan &middot; {featured.labels[0] || "Berita"}
+                    </span>
+                    <h2 className="berita-featured-title">{featured.title}</h2>
+                    {featured.excerpt && (
+                      <p className="berita-featured-excerpt">{featured.excerpt}</p>
                     )}
+                    <div className="berita-featured-meta">
+                      {featured.publishedAt && (
+                        <time dateTime={featured.publishedAt}>
+                          {formatDateID(featured.publishedAt)}
+                        </time>
+                      )}
+                      {featured.readMinutes > 0 && (
+                        <span>&middot; {featured.readMinutes} menit baca</span>
+                      )}
+                    </div>
                   </div>
                 </a>
-              ))}
-            </div>
+              )}
+
+              <div className="berita-grid">
+                {gridArticles.map((a) => (
+                  <a className="berita-card reveal" href={`/berita/${a.slug}`} key={a.id}>
+                    <div className="berita-card-thumb">
+                      {a.thumbnail && (
+                        <img
+                          src={a.thumbnail}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          draggable="false"
+                        />
+                      )}
+                    </div>
+                    <div className="berita-card-body">
+                      <span className="berita-card-category">{a.labels[0] || "Berita"}</span>
+                      <div className="berita-card-title">{a.title}</div>
+                      {a.excerpt && <p className="berita-card-excerpt">{a.excerpt}</p>}
+                      <div className="berita-card-meta-line">
+                        {a.publishedAt && (
+                          <time className="berita-card-date" dateTime={a.publishedAt}>
+                            {formatDateID(a.publishedAt)}
+                          </time>
+                        )}
+                        {a.readMinutes > 0 && (
+                          <span className="berita-card-date">
+                            &middot; {a.readMinutes} mnt baca
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </>
           )}
 
           {!errorMessage && (page > 1 || hasNext) && (

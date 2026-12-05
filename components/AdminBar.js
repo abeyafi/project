@@ -13,14 +13,7 @@ export default function AdminBar() {
 
   if (loading) return null;
 
-  if (!session || !isAdmin) {
-    return (
-      <div className="admin-bar">
-        <span>UKK RISPI</span>
-        <a href="/login">Login Admin</a>
-      </div>
-    );
-  }
+  if (!session || !isAdmin) return null;
 
   return (
     <div className="admin-bar">

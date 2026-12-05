@@ -119,7 +119,7 @@ export default function Publikasi() {
                   onSave={(v) => updateField(row.id, "meta", v)}
                 />
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
+              <div className="pub-side" style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
                 <EditableText
                   as="div"
                   className="pub-badge"

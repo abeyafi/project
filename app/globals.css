@@ -226,7 +226,7 @@
     color: #E0824F; text-transform:uppercase; margin-bottom:16px; display:block;
   }
   .section-eyebrow.on-navy{ color:#F0B7A8; }
-  h2.section-title{
+  .section-title{
     font-family: var(--font-serif); font-weight:600; font-size: clamp(30px, 3.4vw, 42px);
     color: var(--white); line-height:1.15; margin-bottom:18px;
   }
@@ -251,7 +251,7 @@
     display:flex; flex-direction:column; gap:18px;
   }
   .feature-index{
-    font-family: var(--font-mono); font-size:12px; color: var(--red);
+    font-family: var(--font-mono); font-size:12px; color:#F0B7A8;
     letter-spacing:0.06em;
   }
   .feature-title{ font-family: var(--font-serif); font-weight:600; font-size:21px; color: var(--white); }
@@ -262,7 +262,7 @@
   .kalender-inner{ max-width:1180px; margin:0 auto; }
   .kalender-head{ max-width:640px; margin-bottom:48px; }
   .section-eyebrow.on-paper{ color: var(--red-dark); }
-  h2.section-title.on-paper{ color: var(--navy); }
+.section-title.on-paper{ color: var(--navy); }
   p.section-sub.on-paper{ color: var(--ink-muted); }
 
   .kalender-grid{ display:grid; grid-template-columns: 1.15fr 0.85fr; gap:28px; align-items:start; }
@@ -275,7 +275,7 @@
   .cal-month{ font-family: var(--font-serif); font-weight:600; font-size:21px; color: var(--navy); }
   .cal-arrows{ display:flex; gap:8px; }
   .cal-arrow{
-    width:34px; height:34px; border:1px solid var(--hairline); border-radius:2px;
+    width:44px; height:44px; border:1px solid var(--hairline); border-radius:2px;
     background:transparent; cursor:pointer; font-family:var(--font-sans);
     font-size:16px; color:var(--navy); display:flex; align-items:center; justify-content:center;
     transition: background .2s ease, border-color .2s ease;
@@ -293,6 +293,8 @@
     gap:4px; border-radius:4px; cursor:default; position:relative;
     font-size:13.5px; color: var(--ink); background:transparent; border:1px solid transparent;
   }
+  button.cal-cell{ font-family:inherit; width:100%; }
+  .cal-cell.has-event{ background: rgba(200,30,44,0.07); border-color: rgba(200,30,44,0.22); }
   .cal-cell.empty{ visibility:hidden; }
   .cal-cell.has-event{ cursor:pointer; font-weight:600; }
   .cal-cell.has-event:hover{ background: var(--paper); border-color: var(--hairline); }
@@ -411,7 +413,7 @@
     display:grid; grid-template-columns: 56px 1fr auto; gap:24px; align-items:start;
     padding:28px 0; border-bottom:1px solid rgba(255,255,255,0.12);
   }
-  .pub-index{ font-family: var(--font-mono); font-size:13px; color: rgba(255,255,255,0.4); padding-top:4px; }
+  .pub-index{ font-family: var(--font-mono); font-size:13px; color: rgba(255,255,255,0.62); padding-top:4px; }
   .pub-title{
     font-family: var(--font-serif); font-weight:600; font-size:20px; color: var(--white);
     margin-bottom:8px; line-height:1.35;
@@ -446,7 +448,7 @@
     display:flex; flex-direction:column; justify-content:center; gap:14px;
   }
   .kontak-cta h3{ font-family: var(--font-serif); font-weight:600; font-size:24px; color: var(--white); }
-  .kontak-cta p{ font-size:14.5px; color: rgba(255,255,255,0.82); max-width:340px; }
+  .kontak-cta p{ font-size:14.5px; color: rgba(255,255,255,0.95); max-width:340px; }
   .kontak-cta .btn-white{
     align-self:flex-start; margin-top:8px; background: var(--white); color: var(--red-dark);
     font-weight:600; font-size:14px; padding:13px 24px; border-radius:2px;
@@ -458,18 +460,18 @@
   .footer-desc{ font-size:14px; color: rgba(255,255,255,0.55); max-width:280px; }
   .footer-brand-text{ color: var(--white); }
   .footer-col-title{ font-family: var(--font-mono); font-size:11px; letter-spacing:0.06em; color: rgba(255,255,255,0.4); text-transform:uppercase; margin-bottom:16px; }
-  .footer-col a{ display:block; font-size:14px; color: rgba(255,255,255,0.72); margin-bottom:12px; }
+  .footer-col a{ display:block; font-size:14px; color: rgba(255,255,255,0.72); padding:8px 0; min-height:40px; }
   .footer-col a:hover{ color: var(--white); }
   .footer-bottom{
     border-top:1px solid rgba(255,255,255,0.1); padding:22px 32px; text-align:center;
-    font-size:13px; color: rgba(255,255,255,0.4);
+    font-size:13px; color: rgba(255,255,255,0.62);
   }
 
   @media (max-width: 880px){
     .kontak-grid{ grid-template-columns:1fr; }
     .footer-inner{ grid-template-columns:1fr 1fr; }
     .pub-entry{ grid-template-columns:32px 1fr; }
-    .pub-badge{ grid-column:2; }
+    .pub-side{ grid-column:2; align-items:flex-start !important; }
   }
 
   /* ===== Prestasi ===== */
@@ -517,11 +519,11 @@
   .galeri-inner{ max-width:1180px; margin:0 auto; }
   .galeri-grid{
     margin-top:44px; display:grid; grid-template-columns:repeat(3, 1fr);
-    grid-auto-rows:150px; gap:14px;
+    gap:16px; align-items:start;
   }
   .mount{ display:flex; flex-direction:column; }
   .mount-photo{
-    flex:1; position:relative; border-radius:4px 4px 0 0; overflow:hidden;
+    aspect-ratio:4/3; position:relative; border-radius:4px 4px 0 0; overflow:hidden;
     background: var(--surface-empty, #EEECE5); border:1px dashed var(--hairline); border-bottom:none;
   }
   .mount-photo img{ width:100%; height:100%; object-fit:cover; }
@@ -531,22 +533,21 @@
   }
   .mount-cap .t{ font-family: var(--font-serif); font-weight:600; font-size:13.5px; color: var(--navy); }
   .mount-cap .d{ font-family: var(--font-mono); font-size:10.5px; color: var(--ink-muted); margin-top:2px; text-transform:uppercase; letter-spacing:0.04em; }
-  .g1{ grid-row: span 2; }
-  .g4{ grid-row: span 2; }
 
   @media (max-width: 880px){
-    .galeri-grid{ grid-template-columns:1fr 1fr; grid-auto-rows:120px; }
-    .g1, .g4{ grid-row: span 2; }
+    .galeri-grid{ grid-template-columns:1fr 1fr; }
   }
   @media (max-width: 560px){
     .galeri-grid{ grid-template-columns:1fr; }
-    .g1, .g4{ grid-row:auto; }
-    .mount-photo{ min-height:140px; }
   }
 
-  /* ===== scroll reveal ===== */
-  .reveal{ opacity:0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
-  .reveal.is-visible{ opacity:1; transform: translateY(0); }
+  /* ===== hero: muncul langsung, tidak menunggu JavaScript ===== */
+  @keyframes hero-in{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:none;} }
+  .hero-in{ animation: hero-in .6s ease both; }
+  .hero-in-1{ animation-delay:.08s; } .hero-in-2{ animation-delay:.16s; } .hero-in-3{ animation-delay:.24s; }
+  /* ===== scroll reveal: hanya disembunyikan jika JS aktif ===== */
+  .js .reveal{ opacity:0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+  .js .reveal.is-visible{ opacity:1; transform: translateY(0); }
   .reveal-delay-1.is-visible{ transition-delay:.08s; }
   .reveal-delay-2.is-visible{ transition-delay:.16s; }
   .reveal-delay-3.is-visible{ transition-delay:.24s; }
@@ -554,8 +555,8 @@
   @media (max-width: 880px){
     section.hero{ grid-template-columns:1fr; padding-top:56px; }
     .hero-meta{ gap:18px; }
-    .hero-visual{ height:300px; order:-1; }
-    .stamp-card{ width:210px; height:210px; }
+    .hero-visual{ height:230px; order:2; }
+    .stamp-card{ width:170px; height:170px; }
     nav.links{ display:none; }
     .burger{ display:flex; }
     .mobile-panel{ display:block; }
@@ -1152,4 +1153,46 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible{
 .back-to-top:hover{ background: var(--red); transform: translateY(-2px); }
 @media (max-width: 560px){
   .back-to-top{ bottom:16px; right:16px; width:40px; height:40px; }
+}
+
+.footer-login{ color: rgba(255,255,255,0.62); text-decoration:underline; margin-left:10px; }
+
+/* tombol tanggal kalender: tampilan seperti sel biasa */
+button.cal-cell{ background:transparent; color:inherit; padding:0; }
+button.cal-cell:disabled{ cursor:default; opacity:1; color:var(--ink); }
+button.cal-cell.is-selected{ background: var(--navy); color: var(--white); }
+
+
+/* ==================================================================
+   Peningkatan Visual & UX Mode Seluler (Mobile-First Polish)
+   ================================================================== */
+section[id]{ scroll-margin-top: 86px; }
+
+.mobile-backdrop{
+  position:fixed; inset:0; z-index:88;
+  background: rgba(11,31,58,0.48); backdrop-filter: blur(2px);
+}
+.mobile-panel{ z-index:95; }
+
+/* Galeri 4 kolom di desktop lebar agar 8 foto tersusun 2 baris penuh seimbang */
+@media (min-width: 1080px){
+  .galeri-grid{ grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Touch feedback & keterbacaan optimal di layar ponsel */
+@media (max-width: 640px){
+  .div-card:active,
+  .berita-card:active,
+  .btn-primary:active,
+  .btn-outline:active,
+  .btn-white:active{
+    transform: scale(0.985);
+  }
+  .mobile-panel-inner a{
+    min-height:46px; display:flex; align-items:center; font-size:15.5px;
+  }
+  .cal-cell{ min-height:42px; font-size:14px; }
+  .detail-card{ padding:22px 18px; }
+  .hero-ctas{ flex-direction:column; width:100%; }
+  .hero-ctas a{ width:100%; text-align:center; justify-content:center; }
 }

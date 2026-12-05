@@ -3,18 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-// Menu utama navbar (tetap tampil langsung, sesuai urutan yang diminta)
 const MAIN_LINKS = [
   { href: "/", label: "Beranda" },
   { href: "/#visimisi", label: "Visi Misi" },
   { href: "/#tentang", label: "Tentang" },
-  { href: "/#kalender", label: "Kalender" },
   { href: "/#divisi", label: "Divisi" },
+  { href: "/#kalender", label: "Kalender" },
   { href: "/#kontak", label: "Kontak" },
 ];
 
-// Digabung ke dropdown "Lainnya" — tetap mengarah ke section/route yang
-// sama seperti sebelumnya, cuma dikelompokkan di navbar.
 const MORE_LINKS = [
   { href: "/#bso", label: "BSO" },
   { href: "/#galeri", label: "Galeri" },
@@ -26,8 +23,8 @@ const MORE_LINKS = [
 const DESKTOP_BREAKPOINT = 880;
 
 export default function Header() {
-  const [open, setOpen] = useState(false); // drawer mobile
-  const [moreOpen, setMoreOpen] = useState(false); // dropdown "Lainnya" desktop
+  const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const pathname = usePathname();
   const moreRef = useRef(null);
 
@@ -37,13 +34,9 @@ export default function Header() {
     if (href === "/") return pathname === "/";
     if (href.startsWith("/berita"))
       return pathname?.startsWith("/berita") || pathname?.startsWith("/kategori");
-    return false; // anchor links (/#section) tidak punya pathname sendiri
+    return false;
   }
 
-  // Sinkronkan state hamburger ke breakpoint: kalau drawer mobile masih
-  // terbuka lalu layar di-resize melewati batas desktop, tutup otomatis.
-  // Ini akar penyebab bug "blank space" saat mobile -> desktop -- state
-  // React yang tidak ikut berubah saat breakpoint berubah, bukan soal CSS.
   useEffect(() => {
     const mql = window.matchMedia(`(min-width: ${DESKTOP_BREAKPOINT + 1}px)`);
     function handleChange(e) {
@@ -53,12 +46,25 @@ export default function Header() {
       }
     }
     mql.addEventListener("change", handleChange);
-    // Cek juga sekali di awal, kalau-kalau komponen mount saat sudah desktop.
     if (mql.matches) setOpen(false);
     return () => mql.removeEventListener("change", handleChange);
   }, []);
 
-  // Tutup dropdown "Lainnya" kalau klik di luar area-nya.
+  // Lock body scroll & support Escape key when mobile drawer is open
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKeyDown(e) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   useEffect(() => {
     function handleClickOutside(e) {
       if (moreRef.current && !moreRef.current.contains(e.target)) {
@@ -75,21 +81,21 @@ export default function Header() {
     <header className="masthead">
       <div className="masthead-rule"></div>
       <div className="nav-inner">
-        <div className="brand">
+        <a href="/" className="brand" aria-label="Beranda UKK RISPI">
           <div className="brand-logos">
             <div className="uin-mark">
-              <img src="/logo-uin.png" alt="Logo UIN Ar-Raniry"  draggable="false"/>
+              <img src="/logo-uin.png" alt="Logo UIN Ar-Raniry" draggable="false" />
             </div>
             <div className="brand-divider"></div>
           </div>
           <div className="brand-mark">
-            <img src="/logo-rispi.png" alt="Logo RISPI"  draggable="false"/>
+            <img src="/logo-rispi.png" alt="Logo RISPI" draggable="false" />
           </div>
           <div>
             <div className="brand-text">UKK RISPI</div>
             <div className="brand-sub">UIN Ar-Raniry</div>
           </div>
-        </div>
+        </a>
 
         <nav className="links">
           {MAIN_LINKS.map((link) => (
@@ -127,7 +133,7 @@ export default function Header() {
         <div className="nav-right">
           <button
             className={`burger${open ? " is-open" : ""}`}
-            aria-label="Buka menu"
+            aria-label={open ? "Tutup menu" : "Buka menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
@@ -137,6 +143,14 @@ export default function Header() {
           </button>
         </div>
       </div>
+
+      {open && (
+        <div
+          className="mobile-backdrop"
+          aria-hidden="true"
+          onClick={closeMenu}
+        />
+      )}
 
       <div className={`mobile-panel${open ? " is-open" : ""}`}>
         <div className="mobile-panel-inner">

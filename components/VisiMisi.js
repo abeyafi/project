@@ -9,6 +9,7 @@ import SectionSkeleton from "./SectionSkeleton";
 export default function VisiMisi() {
   const { isAdmin } = useAdmin();
   const [data, setData] = useState(null);
+  const [loaded, setLoaded] = useState(false);
 
   async function load() {
     const { data: row } = await supabase
@@ -17,6 +18,7 @@ export default function VisiMisi() {
       .eq("id", 1)
       .maybeSingle();
     setData(row);
+    setLoaded(true);
   }
 
   useEffect(() => {
@@ -28,7 +30,8 @@ export default function VisiMisi() {
     setData((prev) => ({ ...prev, [field]: value }));
   }
 
-  if (!data) return <SectionSkeleton theme="paper" minHeight={280} />;
+  if (!loaded) return <SectionSkeleton theme="paper" minHeight={280} />;
+  if (!data) return null; // gagal/kosong: sembunyikan, jangan loading selamanya
 
   return (
     <section className="visimisi" id="visimisi">

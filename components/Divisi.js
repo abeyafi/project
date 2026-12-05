@@ -244,6 +244,7 @@ export default function Divisi() {
               <div className="div-card" key={b.id}>
                 <div className="div-top">
                   <div className="div-index">{b.index_no}</div>
+                  {(isAdmin || b.photo_url) && (
                   <EditablePhoto
                     className="div-photo"
                     url={b.photo_url}
@@ -255,6 +256,7 @@ export default function Divisi() {
                     entityId={b.id}
                     onSaved={(url) => updateBidang(b.id, "photo_url", url)}
                   />
+                  )}
                 </div>
                 <EditableText
                   as="div"

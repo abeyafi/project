@@ -45,12 +45,10 @@ export default function SecurityGuard() {
     }
 
     document.addEventListener("contextmenu", blockAssetContextMenu);
-    document.addEventListener("keydown", blockShortcuts);
 
     return () => {
       document.removeEventListener("contextmenu", blockAssetContextMenu);
-      document.removeEventListener("keydown", blockShortcuts);
-    };
+      };
   }, [isAdminArea]);
 
   return null;

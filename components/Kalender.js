@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useAdmin } from "../hooks/useAdmin";
 import { useConfirm } from "../hooks/useConfirm";
@@ -27,10 +27,8 @@ export default function Kalender() {
   const [events, setEvents] = useState({});
   const [loading, setLoading] = useState(true);
   const [today, setToday] = useState(() => todayKey());
+  const detailRef = useRef(null);
 
-  // Kalau tab ini dibiarkan terbuka lewat tengah malam, "hari ini" harus
-  // ikut berpindah otomatis tanpa perlu admin ganti bulan atau reload.
-  // Dicek tiap menit — ringan, dan cukup untuk menangkap pergantian hari.
   useEffect(() => {
     const interval = setInterval(() => {
       const fresh = todayKey();
@@ -39,18 +37,31 @@ export default function Kalender() {
     return () => clearInterval(interval);
   }, []);
 
-  async function load() {
-    const { data } = await supabase.from("calendar_events").select("*");
-    const map = {};
-    (data || []).forEach((row) => {
-      map[row.event_date] = row;
-    });
-    setEvents(map);
-    setLoading(false);
-  }
-
   useEffect(() => {
+    let active = true;
+    async function load() {
+      const { data } = await supabase.from("calendar_events").select("*");
+      if (!active) return;
+      const map = {};
+      (data || []).forEach((row) => {
+        map[row.event_date] = row;
+      });
+      setEvents(map);
+      const keys = Object.keys(map).sort();
+      const t = todayKey();
+      const next = keys.find((k) => k >= t) || null;
+      if (next) {
+        const [yy, mm] = next.split("-");
+        setCalYear(parseInt(yy, 10));
+        setCalMonth(parseInt(mm, 10) - 1);
+        setSelectedKey(next);
+      }
+      setLoading(false);
+    }
     load();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const cells = useMemo(() => {
@@ -91,6 +102,13 @@ export default function Kalender() {
       return m + 1;
     });
   };
+
+  function handleSelectDate(key) {
+    setSelectedKey(key);
+    if (typeof window !== "undefined" && window.innerWidth <= 880 && detailRef.current) {
+      detailRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
 
   async function updateEventField(field, value) {
     const ev = events[selectedKey];
@@ -184,20 +202,28 @@ export default function Kalender() {
                   .filter(Boolean)
                   .join(" ");
                 return (
-                  <div
+                  <button
+                    type="button"
                     className={classes}
                     key={cell.key}
-                    onClick={clickable ? () => setSelectedKey(cell.key) : undefined}
+                    disabled={!clickable}
+                    aria-pressed={cell.key === selectedKey}
+                    aria-label={
+                      cell.hasEvent
+                        ? `${cell.day} ${monthNames[calMonth]}, ada acara: ${events[cell.key].title}`
+                        : undefined
+                    }
+                    onClick={() => handleSelectDate(cell.key)}
                   >
                     <span>{cell.day}</span>
                     {cell.hasEvent && <span className="cal-dot"></span>}
-                  </div>
+                  </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="detail-card reveal reveal-delay-1">
+          <div className="detail-card reveal reveal-delay-1" ref={detailRef}>
             {selectedEvent ? (
               <>
                 <div className="detail-date-badge">{selectedDateLabel}</div>

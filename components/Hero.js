@@ -48,27 +48,27 @@ export default function Hero() {
   return (
     <section className="hero">
       <div>
-        <div className="eyebrow reveal">
+        <div className="eyebrow hero-in">
           Unit Kegiatan Khusus &mdash; Riset &amp; Publikasi Ilmiah
         </div>
-        <h1 className="headline reveal reveal-delay-1">
+        <h1 className="headline hero-in hero-in-1">
           Setiap riset bermula dari <em>satu pertanyaan</em> yang berani diajukan.
         </h1>
-        <p className="abstract reveal reveal-delay-2">
+        <p className="abstract hero-in hero-in-2">
           UKK RISPI menumbuhkan budaya berpikir ilmiah di kalangan mahasiswa UIN
           Ar-Raniry melalui pendampingan riset, penulisan karya ilmiah, dan
           publikasi yang terindeks &mdash; dari gagasan awal hingga naskah yang
           layak terbit.
         </p>
-        <div className="hero-ctas reveal reveal-delay-2">
-          <a href="/berita" className="btn-primary">
-            Lihat Berita
+        <div className="hero-ctas hero-in hero-in-2">
+          <a href="/#kontak" className="btn-primary">
+            Gabung RISPI
           </a>
           <a href="/#kalender" className="btn-outline">
-            Kalender Kegiatan
+            Lihat Kegiatan
           </a>
         </div>
-        <div className="hero-meta reveal reveal-delay-3">
+        <div className="hero-meta hero-in hero-in-3">
           <div>
             {isAdmin ? (
               <EditableText
@@ -127,7 +127,7 @@ export default function Hero() {
           </div>
         </div>
       </div>
-      <div className="hero-visual reveal reveal-delay-1">
+      <div className="hero-visual hero-in hero-in-1">
         <div className="card-stack">
           <div className="stamp-card c1"></div>
           <div className="stamp-card c2"></div>
@@ -138,7 +138,7 @@ export default function Hero() {
             <div className="stamp-caption">
               UKK &middot; <b>RISPI</b>
               <br />
-              Terverifikasi 2026
+              Periode 2026/2027
             </div>
           </div>
         </div>

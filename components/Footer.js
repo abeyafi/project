@@ -23,8 +23,6 @@ export default function Footer() {
         <div className="footer-col">
           <div className="footer-col-title">Sosial media</div>
           <a href="https://www.instagram.com/ukkrispi" target="_blank" rel="noreferrer">Instagram</a>
-          <a href="#">LinkedIn</a>
-          <a href="#">YouTube</a>
         </div>
         <div className="footer-col">
           <div className="footer-col-title">Navigasi</div>
@@ -35,6 +33,7 @@ export default function Footer() {
       </div>
       <div className="footer-bottom">
         &copy; 2026 UKK RISPI &mdash; UIN Ar-Raniry. Seluruh hak cipta dilindungi.
+        <a href="/login" className="footer-login">Login Admin</a>
       </div>
     </footer>
   );

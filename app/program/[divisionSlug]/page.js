@@ -1,84 +1,56 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import { notFound } from "next/navigation";
 import { supabase } from "../../../lib/supabaseClient";
-import Header from "../../../components/Header";
-import Footer from "../../../components/Footer";
-import ScrollReveal from "../../../components/ScrollReveal";
+import DivisionProgramsClient from "./DivisionProgramsClient";
 
-export default function DivisionProgramsPage({ params }) {
-  const { divisionSlug } = params;
-  const [division, setDivision] = useState(undefined);
-  const [programs, setPrograms] = useState([]);
+export const revalidate = 300;
 
-  useEffect(() => {
-    async function load() {
-      const { data: div } = await supabase
-        .from("bidang")
-        .select("*")
-        .eq("slug", divisionSlug)
-        .maybeSingle();
-      setDivision(div || null);
-      if (div) {
-        const { data: progs } = await supabase
-          .from("programs")
-          .select("*")
-          .eq("division_id", div.id)
-          .eq("status", "published")
-          .order("sort_order");
-        setPrograms(progs || []);
-      }
-    }
-    load();
-  }, [divisionSlug]);
+export async function generateStaticParams() {
+  return [];
+}
+
+async function getDivisionWithPrograms(slug) {
+  const { data: division, error } = await supabase
+    .from("bidang")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error || !division) {
+    return { division: null, programs: [], error };
+  }
+
+  const { data: programs } = await supabase
+    .from("programs")
+    .select("*")
+    .eq("division_id", division.id)
+    .eq("status", "published")
+    .order("sort_order");
+
+  return { division, programs: programs || [], error: null };
+}
+
+export async function generateMetadata({ params }) {
+  const { division } = await getDivisionWithPrograms(params.divisionSlug);
+  if (!division) return { title: "Divisi" };
+  const description = division.description
+    ? String(division.description).slice(0, 160)
+    : undefined;
+  return {
+    title: `Program Kerja ${division.title}`,
+    description,
+    alternates: { canonical: `/program/${params.divisionSlug}` },
+  };
+}
+
+export default async function DivisionProgramsPage({ params }) {
+  const { division, programs, error } = await getDivisionWithPrograms(params.divisionSlug);
+  if (!error && !division) notFound();
 
   return (
-    <>
-      <ScrollReveal />
-      <Header />
-      <section className="berita-page">
-        <div className="berita-page-inner">
-          {division === undefined && <p className="admin-empty-note">Memuat...</p>}
-          {division === null && (
-            <p className="admin-empty-note">Divisi tidak ditemukan.</p>
-          )}
-          {division && (
-            <>
-              <span className="section-eyebrow on-paper">Program Kerja</span>
-              <h1 className="section-title on-paper reveal">{division.title}</h1>
-              <p className="section-sub" style={{ marginTop: 10, maxWidth: 560 }}>{division.description}</p>
-
-              {programs.length === 0 ? (
-                <div className="program-empty-state reveal">
-                  <span>&mdash;</span>
-                  <div>
-                    <b>Belum ada program kerja</b>
-                    <p>Program kerja divisi ini belum dipublikasikan.</p>
-                  </div>
-                </div>
-              ) : (
-                <div className="berita-grid reveal">
-                  {programs.map((p) => (
-                    <a className="berita-card" href={`/program/${divisionSlug}/${p.slug}`} key={p.id}>
-                      <div className="berita-card-thumb">
-                        {p.image_url && <img src={p.image_url} alt={p.title}  draggable="false"/>}
-                      </div>
-                      <div className="berita-card-body">
-                        <span className="berita-card-category">
-                          {p.person_in_charge || division.title}
-                        </span>
-                        <div className="berita-card-title">{p.title}</div>
-                        <p className="berita-card-excerpt">{p.description}</p>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </section>
-      <Footer />
-    </>
+    <DivisionProgramsClient
+      params={params}
+      initialDivision={division}
+      initialPrograms={programs}
+    />
   );
 }
