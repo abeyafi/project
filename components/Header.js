@@ -35,7 +35,8 @@ export default function Header() {
 
   function isActive(href) {
     if (href === "/") return pathname === "/";
-    if (href.startsWith("/berita")) return pathname?.startsWith("/berita");
+    if (href.startsWith("/berita"))
+      return pathname?.startsWith("/berita") || pathname?.startsWith("/kategori");
     return false; // anchor links (/#section) tidak punya pathname sendiri
   }
 

@@ -2,6 +2,13 @@
 const nextConfig = {
   reactStrictMode: true,
 
+  experimental: {
+    // isomorphic-dompurify memakai jsdom di server (untuk sanitasi HTML
+    // artikel Blogger). Paket ini harus dimuat apa adanya oleh Node.js,
+    // bukan di-bundle webpack, supaya tidak error di build/serverless.
+    serverComponentsExternalPackages: ["isomorphic-dompurify", "jsdom"],
+  },
+
   async headers() {
     return [
       {

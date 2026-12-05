@@ -1,0 +1,166 @@
+/* ==================================================================
+   Berita dari Blogger -- tambahan gaya.
+   Tidak mengubah/menimpa kelas yang sudah ada di globals.css
+   (.berita-page, .berita-grid, .berita-card, .berita-detail, dst);
+   hanya menambah kelas baru dan merapikan isi artikel hasil Blogger.
+   ================================================================== */
+
+/* ----- Kartu daftar: tanggal ----- */
+.berita-card-date{
+  font-family: var(--font-mono); font-size:11px; color: var(--ink-muted);
+  letter-spacing:0.02em; margin-top:2px;
+}
+
+/* ----- Navigasi label / kategori ----- */
+.berita-labels{ margin-top:22px; display:flex; flex-wrap:wrap; gap:8px; }
+.berita-label-chip{
+  display:inline-flex; align-items:center; min-height:44px; padding:0 16px;
+  font-family: var(--font-mono); font-size:11.5px; letter-spacing:0.05em; text-transform:uppercase;
+  color: var(--navy); background: var(--white);
+  border:1px solid var(--hairline); border-radius:2px;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.berita-label-chip:hover{ border-color: var(--navy); }
+.berita-label-chip.is-active{ background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+/* ----- Status: kosong / error ----- */
+.berita-state{
+  margin-top:36px; padding:28px 24px; max-width:560px;
+  background: var(--white); border:1px dashed var(--hairline); border-radius:6px;
+}
+.berita-state-title{
+  font-family: var(--font-serif); font-weight:600; font-size:19px;
+  color: var(--navy); margin-bottom:6px;
+}
+.berita-state p{ color: var(--ink-muted); font-size:14px; }
+.berita-state-error{ border-style:solid; border-color: rgba(200,30,44,0.25); background: rgba(200,30,44,0.04); }
+.berita-state-error .berita-state-title{ color: var(--red-dark); }
+.berita-state-actions{ margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; }
+
+.berita-btn{
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 22px;
+  font-family: var(--font-sans); font-size:13.5px; font-weight:600; letter-spacing:0.01em;
+  color: var(--white); background: var(--navy); border:1px solid var(--navy); border-radius:2px;
+  cursor:pointer; transition: background .2s ease, transform .15s ease;
+}
+.berita-btn:hover{ background: var(--navy-2); }
+.berita-btn:active{ transform: translateY(1px); }
+
+/* ----- Pagination ----- */
+.berita-pagination{
+  margin-top:40px; padding-top:22px; border-top:1px solid var(--hairline);
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  font-family: var(--font-mono); font-size:12px; color: var(--ink-muted);
+}
+.berita-page-link{
+  display:inline-flex; align-items:center; min-height:44px; padding:0 18px;
+  font-family: var(--font-mono); font-size:11.5px; letter-spacing:0.05em; text-transform:uppercase;
+  color: var(--navy); background: transparent; border:1px solid var(--navy); border-radius:2px;
+  transition: background .2s ease, color .2s ease;
+}
+.berita-page-link:hover{ background: var(--navy); color: var(--white); }
+.berita-page-link.is-disabled{ opacity:0.35; pointer-events:none; border-color: var(--hairline); }
+
+/* ----- Skeleton loading (memakai keyframes skeleton-slide dari globals.css) ----- */
+.berita-sk{ position:relative; overflow:hidden; background: rgba(11,31,58,0.08); border-radius:2px; }
+.berita-sk::after{
+  content:''; position:absolute; inset:0; width:40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+  animation: skeleton-slide 1.2s ease-in-out infinite;
+}
+.berita-sk-line{ height:12px; }
+.berita-sk-line.is-title{ height:18px; width:88%; }
+.berita-sk-line.is-short{ width:46%; }
+.berita-sk-heading{ height:34px; width:min(420px, 80%); margin-top:6px; }
+.berita-sk-hero{ aspect-ratio:16/9; width:100%; margin-bottom:30px; border-radius:6px; }
+@media (prefers-reduced-motion: reduce){
+  .berita-sk::after{ animation:none; display:none; }
+}
+
+/* ----- Detail: label & tautan kembali ----- */
+.berita-detail-footer{
+  margin-top:40px; padding-top:22px; border-top:1px solid var(--hairline);
+  display:flex; flex-direction:column; gap:18px;
+}
+.berita-detail-labels{ display:flex; flex-wrap:wrap; gap:8px; }
+.berita-back{
+  font-family: var(--font-mono); font-size:12px; letter-spacing:0.05em; text-transform:uppercase;
+  color: var(--navy); width:fit-content; padding:12px 0;
+}
+.berita-back:hover{ color: var(--red-dark); }
+
+/* ==================================================================
+   Isi artikel dari Blogger (.berita-detail-content)
+   HTML sudah disanitasi di server; ini hanya merapikan tampilannya.
+   ================================================================== */
+.berita-detail-content{ overflow-wrap:break-word; }
+.berita-detail-content h2,
+.berita-detail-content h3,
+.berita-detail-content h4{
+  font-family: var(--font-serif); font-weight:600; color: var(--navy);
+  line-height:1.25; margin:34px 0 14px;
+}
+.berita-detail-content h2{ font-size:26px; }
+.berita-detail-content h3{ font-size:21px; }
+.berita-detail-content h4{ font-size:18px; }
+.berita-detail-content a{ color: var(--red-dark); text-decoration:underline; text-underline-offset:3px; }
+.berita-detail-content a:hover{ color: var(--red); }
+.berita-detail-content ul,
+.berita-detail-content ol{ padding-left:1.5em; margin-bottom:22px; }
+.berita-detail-content li{ margin-bottom:6px; }
+.berita-detail-content blockquote{
+  margin:0 0 22px; padding:4px 0 4px 20px; border-left:3px solid var(--red);
+  font-family: var(--font-serif); font-size:18px; color: var(--navy-soft);
+}
+.berita-detail-content hr{ border:0; border-top:1px solid var(--hairline); margin:30px 0; }
+.berita-detail-content pre,
+.berita-detail-content code{ font-family: var(--font-mono); font-size:14px; }
+.berita-detail-content pre{
+  overflow-x:auto; padding:16px; margin-bottom:22px;
+  background: var(--surface-empty); border-radius:4px;
+}
+
+/* Gambar: Blogger membungkus <img> dalam <a> di dalam div.separator yang
+   diberi text-align:center, jadi gambar harus inline-block agar ikut rata. */
+.berita-detail-content img{
+  display:inline-block; vertical-align:bottom; max-width:100%; height:auto; border-radius:4px;
+}
+.berita-detail-content .separator{ margin-bottom:22px; }
+.berita-detail-content figure{ margin:0 0 22px; }
+.berita-detail-content figcaption,
+.berita-detail-content td.tr-caption{
+  font-size:13px; color: var(--ink-muted); text-align:center; padding-top:8px;
+}
+.berita-detail-content table.tr-caption-container{
+  margin:0 auto 22px; max-width:100%; border-collapse:collapse;
+}
+
+/* Tabel data biasa: bisa digeser horizontal di layar sempit */
+.berita-detail-content table:not(.tr-caption-container){
+  display:block; max-width:100%; overflow-x:auto; margin-bottom:22px; border-collapse:collapse; font-size:14.5px;
+}
+.berita-detail-content table:not(.tr-caption-container) th,
+.berita-detail-content table:not(.tr-caption-container) td{
+  border:1px solid var(--hairline); padding:8px 12px; text-align:left; vertical-align:top;
+}
+.berita-detail-content table:not(.tr-caption-container) th{ background: var(--surface-empty); color: var(--navy); }
+
+/* Video sematan (YouTube / video Blogger) */
+.berita-detail-content iframe{
+  display:block; width:100%; height:auto; aspect-ratio:16/9; border:0;
+  border-radius:6px; margin:0 0 22px; background: var(--surface-empty);
+}
+
+/* Huruf kapital besar (drop cap) hanya untuk paragraf pembuka artikel,
+   bukan untuk paragraf di dalam kutipan atau daftar. */
+.berita-detail-content blockquote p:first-of-type::first-letter,
+.berita-detail-content li p:first-of-type::first-letter,
+.berita-detail-content td p:first-of-type::first-letter{
+  font-family: inherit; font-size:inherit; font-weight:inherit; color:inherit;
+  float:none; line-height:inherit; margin:0;
+}
+
+@media (max-width: 600px){
+  .berita-pagination{ flex-wrap:wrap; justify-content:center; }
+  .berita-detail-content h2{ font-size:23px; }
+}

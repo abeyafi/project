@@ -1,112 +1,112 @@
-"use client";
+// Tampilan detail artikel dari Blogger.
+// `article.contentHtml` SUDAH disanitasi di server (lib/blogger.js ->
+// sanitizeArticleHtml, memakai isomorphic-dompurify) sebelum sampai ke
+// sini. Jangan pernah mengirim HTML mentah dari Blogger ke komponen ini.
+//
+// Tidak ada state/efek di browser, jadi komponen ini dirender di server.
+// Artikel lama dari Supabase memakai LegacyArticleClient.js.
 
-import { useEffect, useState } from "react";
-import { supabase } from "../../../lib/supabaseClient";
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import ScrollReveal from "../../../components/ScrollReveal";
+import { SITE_URL } from "../../../lib/site";
+import { formatDateID, labelSlug } from "../../../lib/bloggerUtils";
+import "../blogger.css";
 
-function estimateReadMinutes(text) {
-  if (!text) return 0;
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 200)); // ~200 kata/menit
+// "<" di-escape agar teks artikel tidak bisa menutup tag <script>.
+function toJsonLd(data) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-export default function ArticleDetailClient({ slug }) {
-  const [article, setArticle] = useState(undefined); // undefined = loading, null = not found
-  const [authorName, setAuthorName] = useState(null);
+export default function ArticleDetailClient({ article }) {
+  const url = `${SITE_URL}/berita/${article.slug}`;
+  const showCover = Boolean(article.coverImage) && !article.coverInBody;
 
-  useEffect(() => {
-    async function load() {
-      const { data } = await supabase
-        .from("articles")
-        .select("*")
-        .eq("slug", slug)
-        .maybeSingle();
-      // Tidak perlu filter status di query — RLS sudah menangani ini:
-      // penonton biasa hanya dapat baris published, admin bisa lihat
-      // draft juga (dipakai fitur "Preview" di /admin/berita).
-      setArticle(data || null);
-
-      if (data?.author_id) {
-        const { data: author } = await supabase
-          .from("admins")
-          .select("name, email")
-          .eq("id", data.author_id)
-          .maybeSingle();
-        if (author) setAuthorName(author.name || author.email);
-      }
-    }
-    load();
-  }, [slug]);
-
-  const paragraphs = (article?.content || "")
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const readMinutes = estimateReadMinutes(article?.content);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.excerpt || undefined,
+    image: article.coverImage ? [article.coverImage] : undefined,
+    datePublished: article.publishedAt || undefined,
+    dateModified: article.updatedAt || undefined,
+    mainEntityOfPage: url,
+    articleSection: article.labels[0] || undefined,
+    keywords: article.labels.length ? article.labels.join(", ") : undefined,
+    author: article.author
+      ? { "@type": "Person", name: article.author }
+      : { "@type": "Organization", name: "UKK RISPI" },
+    publisher: {
+      "@type": "Organization",
+      name: "UKK RISPI",
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-rispi.png` },
+    },
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
+      />
       <ScrollReveal />
       <Header />
       <section className="berita-detail">
         <div className="berita-detail-inner">
-          {article === undefined && <p className="admin-empty-note">Memuat...</p>}
-          {article === null && (
-            <p className="admin-empty-note">Berita tidak ditemukan atau belum dipublikasikan.</p>
+          <span className="section-eyebrow on-paper">{article.labels[0] || "Berita"}</span>
+          <h1 className="section-title on-paper reveal berita-detail-title">{article.title}</h1>
+
+          <div className="berita-byline">
+            {article.author && <span className="berita-byline-author">{article.author}</span>}
+            {article.publishedAt && (
+              <span>
+                <time dateTime={article.publishedAt}>{formatDateID(article.publishedAt)}</time>
+              </span>
+            )}
+            {article.readMinutes > 0 && <span>{article.readMinutes} menit baca</span>}
+          </div>
+
+          {showCover && (
+            <div className="berita-detail-thumb reveal">
+              <img src={article.coverImage} alt={article.title} draggable="false" />
+            </div>
           )}
-          {article && (
-            <>
-              {article.status !== "published" && (
-                <div className="draft-preview-banner">
-                  Ini pratinjau — status berita ini masih{" "}
-                  <b>{article.status}</b>, belum tampil untuk pengunjung
-                  umum.
-                </div>
-              )}
 
-              <span className="section-eyebrow on-paper">{article.category || "Berita"}</span>
-              <h1 className="section-title on-paper reveal berita-detail-title">{article.title}</h1>
-
-              <div className="berita-byline">
-                {authorName && <span className="berita-byline-author">{authorName}</span>}
-                {article.published_at && (
-                  <span>
-                    {new Date(article.published_at).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </span>
-                )}
-                {readMinutes > 0 && <span>{readMinutes} menit baca</span>}
-              </div>
-
-              {article.thumbnail_url && (
-                <div className="berita-detail-thumb reveal">
-                  <img src={article.thumbnail_url} alt={article.title} draggable="false" />
-                </div>
-              )}
-
-              {article.excerpt && (
-                <p className="berita-detail-lead reveal">{article.excerpt}</p>
-              )}
-
-              {paragraphs.length > 0 ? (
-                <div className="berita-detail-content reveal">
-                  {paragraphs.map((p, i) => (
-                    <p key={i}>{p}</p>
-                  ))}
-                </div>
-              ) : (
-                <p className="admin-empty-note berita-detail-content-empty">
-                  Isi artikel ini belum ditambahkan. Buka <b>/admin/berita</b>{" "}
-                  untuk melengkapi bagian "Isi Berita".
-                </p>
-              )}
-            </>
+          {article.contentHtml ? (
+            // Sengaja TANPA kelas "reveal": ScrollReveal memakai threshold 15%,
+            // sehingga artikel yang tinggi tidak akan pernah dianggap terlihat
+            // dan isinya tetap transparan.
+            <div
+              className="berita-detail-content"
+              dangerouslySetInnerHTML={{ __html: article.contentHtml }}
+            />
+          ) : (
+            <p className="admin-empty-note berita-detail-content-empty">
+              Isi artikel ini belum tersedia.
+            </p>
           )}
+
+          <div className="berita-detail-footer">
+            {article.labels.length > 0 && (
+              <nav className="berita-detail-labels" aria-label="Kategori artikel">
+                {article.labels.map((name) => {
+                  const slug = labelSlug(name);
+                  return slug ? (
+                    <a key={name} href={`/kategori/${slug}`} className="berita-label-chip">
+                      {name}
+                    </a>
+                  ) : (
+                    <span key={name} className="berita-label-chip">
+                      {name}
+                    </span>
+                  );
+                })}
+              </nav>
+            )}
+            <a href="/berita" className="berita-back">
+              &larr; Semua berita
+            </a>
+          </div>
         </div>
       </section>
       <Footer />
