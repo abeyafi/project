@@ -7,6 +7,10 @@ import { useConfirm } from "../hooks/useConfirm";
 import EditableText from "./EditableText";
 import EditablePhoto from "./EditablePhoto";
 import SectionSkeleton from "./SectionSkeleton";
+import { slugify, uniqueSlugSuffix } from "../lib/slugify";
+import "./Divisi.css";
+
+const ANGKA_KATA = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh"];
 
 export default function Divisi() {
   const { isAdmin } = useAdmin();
@@ -15,6 +19,7 @@ export default function Divisi() {
   const [bidangList, setBidangList] = useState([]);
   const [anggotaMap, setAnggotaMap] = useState({});
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState(""); // pesan galat/peringatan untuk admin
 
   async function load() {
     const [{ data: p }, { data: b }, { data: a }] = await Promise.all([
@@ -60,6 +65,74 @@ export default function Divisi() {
     setBidangList((prev) => prev.map((b) => (b.id === id ? { ...b, [field]: value } : b)));
   }
 
+  // --- Tambah / hapus bidang (admin) ---
+  async function addBidang() {
+    setNotice("");
+    const next = bidangList.length + 1;
+    // Ikuti format kolom index_no yang sudah ada ("01" bila teks, 1 bila angka).
+    const sample = bidangList[bidangList.length - 1]?.index_no;
+    const indexNo = typeof sample === "number" ? next : String(next).padStart(2, "0");
+    const { data, error } = await supabase
+      .from("bidang")
+      .insert({
+        title: "Nama bidang",
+        description: "Deskripsi singkat bidang ini.",
+        ketua: "Nama ketua",
+        slug: `bidang-baru-${uniqueSlugSuffix()}`,
+        index_no: indexNo,
+        sort_order: bidangList.length,
+      })
+      .select()
+      .single();
+    if (error || !data) {
+      setNotice(
+        `Gagal menambah bidang${error?.message ? `: ${error.message}` : ""}. ` +
+          "Jika pesannya soal policy/RLS, tabel bidang perlu izin INSERT untuk admin."
+      );
+      return;
+    }
+    setBidangList((prev) => [...prev, data]);
+  }
+
+  async function updateSlug(id, value) {
+    setNotice("");
+    const slug = slugify(value);
+    if (!slug) {
+      setNotice("Slug tidak boleh kosong dan hanya boleh berisi huruf, angka, dan tanda hubung.");
+      return;
+    }
+    const { error } = await supabase.from("bidang").update({ slug }).eq("id", id);
+    if (error) {
+      setNotice(`Slug tidak dapat disimpan: ${error.message}. Mungkin sudah dipakai bidang lain.`);
+      return;
+    }
+    setBidangList((prev) => prev.map((b) => (b.id === id ? { ...b, slug } : b)));
+  }
+
+  async function removeBidang(b) {
+    setNotice("");
+    // Bidang yang masih punya program atau anggota tidak boleh dihapus,
+    // supaya data tidak yatim.
+    const [{ count: progCount }, { count: memberCount }] = await Promise.all([
+      supabase.from("programs").select("id", { count: "exact", head: true }).eq("division_id", b.id),
+      supabase.from("bidang_anggota").select("id", { count: "exact", head: true }).eq("bidang_id", b.id),
+    ]);
+    if ((progCount || 0) > 0 || (memberCount || 0) > 0) {
+      setNotice(
+        `Bidang "${b.title}" masih memiliki ${progCount || 0} program dan ${memberCount || 0} anggota. ` +
+          "Hapus atau pindahkan dulu sebelum menghapus bidang."
+      );
+      return;
+    }
+    if (!(await confirm(`Hapus bidang "${b.title}"?`))) return;
+    const { error } = await supabase.from("bidang").delete().eq("id", b.id);
+    if (error) {
+      setNotice(`Gagal menghapus bidang: ${error.message}`);
+      return;
+    }
+    setBidangList((prev) => prev.filter((x) => x.id !== b.id));
+  }
+
   async function addAnggota(bidangId) {
     const { data } = await supabase
       .from("bidang_anggota")
@@ -90,16 +163,23 @@ export default function Divisi() {
 
   if (loading) return <SectionSkeleton theme="paper" minHeight={640} />;
 
+  // Teks jumlah bidang mengikuti data, tidak lagi ditulis manual.
+  const jumlah = bidangList.length;
+  const jumlahKata = ANGKA_KATA[jumlah] || String(jumlah);
+  const bidangIntro =
+    jumlah > 0
+      ? `${jumlahKata} bidang menjalankan program kerja RISPI di bawah koordinasi pimpinan inti.`
+      : "Bidang-bidang menjalankan program kerja RISPI di bawah koordinasi pimpinan inti.";
+  // 2 dan 4 bidang ditata 2 kolom agar tidak ada kotak abu-abu kosong di baris terakhir.
+  const gridModifier = jumlah === 2 || jumlah === 4 ? " div-grid--2col" : "";
+
   return (
     <section className="divisi" id="divisi">
       <div className="divisi-inner">
         <div className="bso-head">
           <span className="section-eyebrow on-paper">Struktur</span>
           <h2 className="section-title on-paper reveal">Pengurus dan bidang</h2>
-          <p className="section-sub on-paper reveal reveal-delay-1">
-            Tiga bidang menjalankan program kerja RISPI di bawah koordinasi
-            pimpinan inti.
-          </p>
+          <p className="section-sub on-paper reveal reveal-delay-1">{bidangIntro}</p>
         </div>
 
         <div className="anggota-sub" id="pimpinan" style={{ marginTop: 0, scrollMarginTop: 90 }}>
@@ -159,7 +239,7 @@ export default function Divisi() {
           <div className="anggota-head">
             <h3 className="reveal">Bidang</h3>
           </div>
-          <div className="div-grid reveal">
+          <div className={`div-grid reveal${gridModifier}`}>
             {bidangList.map((b) => (
               <div className="div-card" key={b.id}>
                 <div className="div-top">
@@ -233,9 +313,35 @@ export default function Divisi() {
                     Lihat Program &rarr;
                   </a>
                 )}
+                {isAdmin && (
+                  <div className="div-admin-tools">
+                    <span className="k-label">Slug URL (/program/…)</span>
+                    <EditableText
+                      className="k-name"
+                      value={b.slug || ""}
+                      isAdmin={isAdmin}
+                      onSave={(v) => updateSlug(b.id, v)}
+                    />
+                    <button className="edit-btn small danger" onClick={() => removeBidang(b)}>
+                      Hapus bidang
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
+          {isAdmin && (
+            <div className="admin-add-card">
+              <button className="edit-btn" onClick={addBidang}>
+                + Tambah bidang
+              </button>
+              {notice && (
+                <p className="admin-empty-note" role="alert" style={{ marginTop: 10 }}>
+                  {notice}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </div>
       {ConfirmDialog}

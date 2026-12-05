@@ -18,6 +18,9 @@ const DEFAULT_STATS = {
 export default function Hero() {
   const { isAdmin } = useAdmin();
   const [stats, setStats] = useState(DEFAULT_STATS);
+  // Jumlah divisi dihitung langsung dari tabel `bidang`, jadi angkanya
+  // otomatis sama dengan jumlah kartu di bagian Struktur.
+  const [bidangCount, setBidangCount] = useState(null);
 
   useEffect(() => {
     async function load() {
@@ -27,6 +30,10 @@ export default function Hero() {
         .eq("id", 1)
         .maybeSingle();
       if (data) setStats(data);
+      const { count } = await supabase
+        .from("bidang")
+        .select("id", { count: "exact", head: true });
+      if (typeof count === "number" && count > 0) setBidangCount(count);
     }
     load();
   }, []);
@@ -35,6 +42,8 @@ export default function Hero() {
     await supabase.from("hero_stats").update({ [field]: value }).eq("id", 1);
     setStats((prev) => ({ ...prev, [field]: value }));
   }
+
+  const divisiValue = bidangCount !== null ? String(bidangCount) : stats.stat3_value;
 
   return (
     <section className="hero">
@@ -102,15 +111,11 @@ export default function Hero() {
           </div>
           <div>
             {isAdmin ? (
-              <EditableText
-                as="div"
-                className="num"
-                value={stats.stat3_value}
-                isAdmin={isAdmin}
-                onSave={(v) => updateStat("stat3_value", v)}
-              />
+              <div className="num" title="Dihitung otomatis dari jumlah bidang">
+                {divisiValue}
+              </div>
             ) : (
-              <CountUpStat value={stats.stat3_value} />
+              <CountUpStat value={divisiValue} />
             )}
             <EditableText
               as="div"

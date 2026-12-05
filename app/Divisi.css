@@ -1,0 +1,20 @@
+/* Tambahan untuk bagian Struktur > Bidang.
+   Tidak mengubah aturan di globals.css. */
+
+/* 2 atau 4 bidang: tata 2 kolom (2x2) supaya baris terakhir tidak
+   menyisakan kotak abu-abu kosong dari latar garis grid. */
+.div-grid.div-grid--2col{ grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 560px){
+  .div-grid.div-grid--2col{ grid-template-columns: 1fr; }
+}
+
+/* Alat admin di tiap kartu bidang */
+.div-admin-tools{
+  display:flex; flex-direction:column; align-items:flex-start; gap:6px;
+  padding-top:14px; border-top:1px dashed var(--hairline);
+}
+.div-admin-tools .k-label{
+  font-family: var(--font-mono); font-size:10px; color: var(--ink-muted);
+  text-transform:uppercase; letter-spacing:0.05em;
+}
+.div-admin-tools .k-name{ font-family: var(--font-mono); font-size:12px; color: var(--navy); word-break:break-all; }
