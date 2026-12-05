@@ -1,10 +1,3 @@
-const PILLS = [
-  "Bimbingan Riset",
-  "Publikasi Ilmiah",
-  "Kompetisi Akademik",
-  "Jejaring Peneliti",
-];
-
 const FEATURES = [
   {
     index: "01",
@@ -36,20 +29,12 @@ export default function Tentang() {
             Dari diskusi kajian mingguan hingga naskah siap submit, RISPI
             mendampingi setiap tahap perjalanan ilmiahmu.
           </p>
-          <div className="pill-row reveal reveal-delay-2">
-            {PILLS.map((pill) => (
-              <div className="pill" key={pill}>
-                <span className="dot"></span>
-                {pill}
-              </div>
-            ))}
-          </div>
         </div>
 
         <div className="feature-grid">
           {FEATURES.map((f, i) => (
             <div className={`feature-card reveal${i ? ` reveal-delay-${i}` : ""}`} key={f.index}>
-              <div className="feature-index">{f.index}</div>
+              <div className="feature-index" aria-hidden="true"></div>
               <div className="feature-title">{f.title}</div>
               <div className="feature-desc">{f.desc}</div>
             </div>

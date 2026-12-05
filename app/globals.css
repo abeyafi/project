@@ -670,7 +670,7 @@ html { scroll-behavior: smooth; }
 
 /* ===== Login page ===== */
 .login-page{
-  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center;
   background: var(--paper); padding:32px;
 }
 .login-card{
@@ -1056,7 +1056,7 @@ section.berita-detail{ background: var(--paper); padding:70px 32px 100px; min-he
 
 /* ===== Unauthorized page ===== */
 .unauthorized-page{
-  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center;
   background: var(--paper); padding:32px;
 }
 .unauthorized-card{
@@ -1196,3 +1196,75 @@ section[id]{ scroll-margin-top: 86px; }
   .hero-ctas{ flex-direction:column; width:100%; }
   .hero-ctas a{ width:100%; text-align:center; justify-content:center; }
 }
+
+
+/* ================================================================
+   Perbaikan review visual & UX
+   ================================================================ */
+
+/* 1. Menu mobile: burger harus di atas backdrop, panel tidak ikut blur */
+.nav-inner{ position:relative; z-index:96; }
+header.masthead.menu-open .nav-inner{ background: var(--paper); }
+.mobile-panel{ position:relative; z-index:95; }
+.mobile-panel a{ min-height:48px; display:flex; align-items:center; }
+
+/* 2. Tanggal terpilih tetap terbaca saat di-hover */
+button.cal-cell.has-event.is-selected,
+button.cal-cell.has-event.is-selected:hover{
+  background: var(--navy); color: var(--white); border-color: var(--navy);
+}
+
+/* 3. Tombol kembali ke atas terlihat di atas latar navy */
+.back-to-top{ box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 8px 20px rgba(11,31,58,0.3); }
+
+/* 4. Tentang: tanpa pill duplikat; penanda kartu berupa garis, bukan nomor */
+.feature-index{ width:28px; height:3px; background: var(--red); font-size:0; }
+
+/* 5. Pimpinan: avatar tanpa foto menampilkan inisial besar */
+.anggota-avatar.no-photo{ display:flex; align-items:center; justify-content:center; background: var(--navy); border:none; }
+.anggota-avatar.no-photo .initial-badge{
+  position:static; width:auto; height:auto; background:none; border:none;
+  font-size:30px; color: var(--white);
+}
+@media (max-width: 880px){
+  .anggota-grid{ grid-template-columns:1fr; }
+  .anggota-card{ display:grid; grid-template-columns:56px 1fr; column-gap:16px; row-gap:2px; text-align:left; padding:14px 18px; align-items:center; }
+  .anggota-card .anggota-avatar{ width:56px; height:56px; grid-row:1 / span 2; }
+  .anggota-avatar.no-photo .initial-badge{ font-size:22px; }
+  .anggota-card .anggota-name{ align-self:end; }
+  .anggota-card .anggota-role{ align-self:start; }
+}
+
+/* 6. Prestasi: kolom peringkat selebar sama agar judul sejajar */
+.rank-badge{ min-width:72px; justify-content:center; }
+
+/* 7. Galeri: tombol tampilkan semua */
+.galeri-more{ display:flex; justify-content:center; margin-top:36px; }
+.galeri-more .btn-outline{ background:transparent; cursor:pointer; font-family:inherit; }
+
+/* 8. Kalender: daftar kegiatan terdekat */
+.kalender-side{ display:flex; flex-direction:column; gap:20px; }
+.upcoming-head{ font-family: var(--font-mono); font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase; color: var(--ink-muted); margin-bottom:10px; }
+.upcoming-list{ list-style:none; display:flex; flex-direction:column; gap:8px; }
+.upcoming-item{
+  width:100%; display:flex; gap:16px; align-items:center; text-align:left; cursor:pointer;
+  background: var(--white); border:1px solid var(--hairline); border-radius:6px;
+  padding:12px 16px; color: var(--ink); font-family:inherit; min-height:56px;
+  transition: border-color .2s ease, background .2s ease;
+}
+.upcoming-item:hover{ border-color: var(--navy-soft); background: var(--paper); }
+.upcoming-date{
+  display:flex; flex-direction:column; align-items:center; min-width:44px;
+  font-family: var(--font-mono); font-size:11px; text-transform:uppercase; color: var(--red-dark);
+}
+.upcoming-date b{ font-family: var(--font-serif); font-size:24px; line-height:1; color: var(--navy); font-weight:600; }
+.upcoming-text{ display:flex; flex-direction:column; gap:2px; }
+.upcoming-title{ font-weight:600; font-size:14.5px; line-height:1.35; }
+.upcoming-meta{ font-size:12.5px; color: var(--ink-muted); }
+
+/* 9. Target ketuk >= 44px dan teks kecil lebih terbaca */
+.div-program-link{ display:inline-flex; align-items:center; min-height:44px; }
+.kontak-link{ display:inline-flex; align-items:center; min-height:44px; }
+.footer-login{ display:inline-block; padding:12px 6px; }
+.brand-sub, .cal-weekdays span, .stamp-caption, .footer-col-title, .kontak-label{ font-size:11.5px; }
+.footer-col-title{ color: rgba(255,255,255,0.62); }

@@ -190,7 +190,7 @@ export default function Divisi() {
           <div className="anggota-grid reveal">
             {pimpinan.map((m) => (
               <div className="anggota-card" key={m.id}>
-                <div className="anggota-avatar">
+                <div className={`anggota-avatar${m.photo_url ? "" : " no-photo"}`}>
                   <EditablePhoto
                     className="avatar-photo-inner"
                     url={m.photo_url}

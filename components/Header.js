@@ -78,7 +78,7 @@ export default function Header() {
   const moreActive = MORE_LINKS.some((l) => isActive(l.href));
 
   return (
-    <header className="masthead">
+    <header className={`masthead${open ? " menu-open" : ""}`}>
       <div className="masthead-rule"></div>
       <div className="nav-inner">
         <a href="/" className="brand" aria-label="Beranda UKK RISPI">

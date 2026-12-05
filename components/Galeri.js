@@ -22,6 +22,8 @@ export default function Galeri() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [lightbox, setLightbox] = useState(null); // { index }
+  const [showAll, setShowAll] = useState(false);
+  const VISIBLE_DEFAULT = 8;
   const [bulkProgress, setBulkProgress] = useState(null); // { done, total }
   const bulkInputRef = useRef(null);
 
@@ -133,7 +135,7 @@ export default function Galeri() {
         </div>
 
         <div className="galeri-grid reveal">
-          {items.map((item, i) => (
+          {(isAdmin || showAll ? items : items.slice(0, VISIBLE_DEFAULT)).map((item, i) => (
             <div className={`mount g${(i % 5) + 1}`} key={item.id}>
               <EditablePhoto
                 className="mount-photo"
@@ -176,6 +178,14 @@ export default function Galeri() {
             </div>
           ))}
         </div>
+
+        {!isAdmin && items.length > VISIBLE_DEFAULT && (
+          <div className="galeri-more">
+            <button type="button" className="btn-outline" onClick={() => setShowAll((v) => !v)}>
+              {showAll ? "Tampilkan lebih sedikit" : `Tampilkan semua (${items.length} foto)`}
+            </button>
+          </div>
+        )}
 
         {isAdmin && (
           <div className="admin-add-card admin-add-card-row">

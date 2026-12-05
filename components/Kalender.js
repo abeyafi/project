@@ -149,6 +149,18 @@ export default function Kalender() {
 
   if (loading) return <SectionSkeleton theme="paper" minHeight={520} />;
 
+  const upcoming = Object.keys(events)
+    .filter((k) => k >= today && k !== selectedKey)
+    .sort()
+    .slice(0, 3);
+
+  function jumpTo(key) {
+    const [y, m] = key.split("-").map(Number);
+    setCalYear(y);
+    setCalMonth(m - 1);
+    handleSelectDate(key);
+  }
+
   const selectedEvent = selectedKey ? events[selectedKey] : null;
   const selectedDateLabel = selectedKey
     ? `${selectedKey.split("-")[2]} ${monthNames[parseInt(selectedKey.split("-")[1], 10) - 1]} ${selectedKey.split("-")[0]}`
@@ -223,6 +235,7 @@ export default function Kalender() {
             </div>
           </div>
 
+          <div className="kalender-side">
           <div className="detail-card reveal reveal-delay-1" ref={detailRef}>
             {selectedEvent ? (
               <>
@@ -289,6 +302,31 @@ export default function Kalender() {
                 hari itu.
               </div>
             )}
+          </div>
+          {upcoming.length > 0 && (
+            <div className="upcoming reveal reveal-delay-2">
+              <div className="upcoming-head">Kegiatan berikutnya</div>
+              <ul className="upcoming-list">
+                {upcoming.map((k) => {
+                  const [, m, d] = k.split("-");
+                  return (
+                    <li key={k}>
+                      <button type="button" className="upcoming-item" onClick={() => jumpTo(k)}>
+                        <span className="upcoming-date">
+                          <b>{parseInt(d, 10)}</b>
+                          {monthNames[parseInt(m, 10) - 1].slice(0, 3)}
+                        </span>
+                        <span className="upcoming-text">
+                          <span className="upcoming-title">{events[k].title}</span>
+                          <span className="upcoming-meta">{events[k].time_label}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           </div>
         </div>
       </div>
