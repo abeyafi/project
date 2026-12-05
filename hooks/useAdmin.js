@@ -8,6 +8,10 @@ const AdminContext = createContext({
   isAdmin: false,
   isSuperAdmin: false,
   adminProfile: null,
+  publikasiMember: null,
+  isPublikasiMember: false,
+  isPublikasiLead: false,
+  canAccessPrContacts: false,
   loading: true,
   logout: () => {},
 });
@@ -15,21 +19,31 @@ const AdminContext = createContext({
 export function AdminProvider({ children }) {
   const [session, setSession] = useState(null);
   const [adminProfile, setAdminProfile] = useState(null);
+  const [publikasiMember, setPublikasiMember] = useState(null);
   const [loading, setLoading] = useState(true);
 
   async function checkAdmin(currentSession) {
     if (!currentSession) {
       setAdminProfile(null);
+      setPublikasiMember(null);
       return;
     }
-    const { data } = await supabase
-      .from("admins")
-      .select("*")
-      .eq("id", currentSession.user.id)
-      .maybeSingle();
+    const [{ data }, { data: pubData }] = await Promise.all([
+      supabase
+        .from("admins")
+        .select("*")
+        .eq("id", currentSession.user.id)
+        .maybeSingle(),
+      supabase
+        .from("publikasi_members")
+        .select("*")
+        .eq("user_id", currentSession.user.id)
+        .maybeSingle(),
+    ]);
     // RLS + is_admin() sudah otomatis menolak baris untuk admin yang
     // is_active = false, jadi `data` akan null untuk mereka.
     setAdminProfile(data || null);
+    setPublikasiMember(pubData && pubData.is_active ? pubData : null);
   }
 
   useEffect(() => {
@@ -52,10 +66,36 @@ export function AdminProvider({ children }) {
 
   const isAdmin = Boolean(adminProfile);
   const isSuperAdmin = adminProfile?.role === "super_admin";
+  const isPublikasiMember = Boolean(publikasiMember) || isSuperAdmin;
+  const isPublikasiLead =
+    isSuperAdmin ||
+    Boolean(
+      publikasiMember &&
+        (publikasiMember.focus_role === "head" || publikasiMember.can_approve)
+    );
+  const canAccessPrContacts =
+    isSuperAdmin ||
+    Boolean(
+      publikasiMember &&
+        (publikasiMember.focus_role === "head" ||
+          publikasiMember.focus_role === "research_pr" ||
+          publikasiMember.can_manage_pr)
+    );
 
   return (
     <AdminContext.Provider
-      value={{ session, isAdmin, isSuperAdmin, adminProfile, loading, logout }}
+      value={{
+        session,
+        isAdmin,
+        isSuperAdmin,
+        adminProfile,
+        publikasiMember,
+        isPublikasiMember,
+        isPublikasiLead,
+        canAccessPrContacts,
+        loading,
+        logout,
+      }}
     >
       {children}
     </AdminContext.Provider>

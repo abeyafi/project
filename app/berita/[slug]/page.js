@@ -80,6 +80,7 @@ export default async function ArticleDetailPage({ params }) {
 }
 
 async function legacyMetadata(slug) {
+  if (!supabase) return { title: "Berita" };
   const { data: article } = await supabase
     .from("articles")
     .select("title, excerpt, thumbnail_url, category")

@@ -13,6 +13,7 @@ function buildNavGroups(isSuperAdmin) {
     {
       label: "Content",
       items: [
+        { href: "/admin/publikasi", label: "Divisi Publikasi" },
         { href: "/admin/berita", label: "Berita" },
         { href: "/admin/program", label: "Program Kerja" },
         { href: "/#publikasi", label: "Publikasi" },
@@ -41,7 +42,7 @@ function buildNavGroups(isSuperAdmin) {
 }
 
 export default function AdminLayout({ children }) {
-  const { session, isAdmin, isSuperAdmin, adminProfile, loading, logout } = useAdmin();
+  const { session, isAdmin, isSuperAdmin, loading, logout } = useAdmin();
   const router = useRouter();
   const pathname = usePathname();
   const activeLinkRef = useRef(null);
@@ -61,15 +62,12 @@ export default function AdminLayout({ children }) {
     }
   }, [loading, session, isAdmin, isSuperAdmin, pathname, router]);
 
-  // Kalau menu aktif ada di luar area terlihat sidebar (karena sedang
-  // di-scroll), bawa masuk ke pandangan -- tapi cuma di dalam kotak
-  // sidebar itu sendiri, tidak menggeser scroll halaman utama.
   useEffect(() => {
     activeLinkRef.current?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
 
   function isActivePath(href) {
-    return pathname === href;
+    return pathname === href || pathname?.startsWith(`${href}/`);
   }
 
   if (loading || !session || !isAdmin) {
