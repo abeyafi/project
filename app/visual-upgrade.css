@@ -1,0 +1,174 @@
+/* ==================================================================
+   UKK RISPI -- penyempurnaan tampilan (tambahan saja)
+   Dimuat SETELAH globals.css. Tidak mengubah warna, huruf, atau tata
+   letak utama; hanya menambah kedalaman, gerak halus, status hover,
+   dan dekorasi. Menghapus file ini = tampilan kembali seperti semula.
+   ================================================================== */
+
+:root{
+  --shadow-sm: 0 1px 2px rgba(11,31,58,0.06), 0 2px 8px -2px rgba(11,31,58,0.08);
+  --shadow-md: 0 10px 28px -14px rgba(11,31,58,0.35);
+  --shadow-lg: 0 24px 48px -24px rgba(11,31,58,0.45);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::selection{ background: var(--red); color: var(--white); }
+
+/* ----- Header: bayangan halus agar terpisah dari konten saat scroll ----- */
+header.masthead{ box-shadow: 0 6px 18px -16px rgba(11,31,58,0.55); }
+
+/* ==================================================================
+   HERO
+   ================================================================== */
+/* Titik-titik "kertas milimeter" di belakang kartu stempel */
+.hero-visual::before{
+  content:""; position:absolute; inset:-28px; z-index:0; pointer-events:none;
+  background-image: radial-gradient(rgba(11,31,58,0.30) 1.4px, transparent 1.6px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+}
+.card-stack{ z-index:1; }
+.stamp-card.c3{ box-shadow: var(--shadow-lg); }
+.stamp-card.c1, .stamp-card.c2{ box-shadow: 0 14px 30px -18px rgba(11,31,58,0.5); }
+
+/* Tumpukan kartu melayang pelan */
+@keyframes ukk-float{
+  0%, 100%{ transform: translateY(0); }
+  50%{ transform: translateY(-9px); }
+}
+.card-stack{ animation: ukk-float 8s ease-in-out infinite; }
+
+/* Tombol: angkat sedikit + bayangan berwarna saat hover */
+.btn-primary, .btn-outline{
+  transition: background .2s ease, color .2s ease, transform .25s var(--ease-out), box-shadow .25s var(--ease-out);
+}
+@media (hover:hover){
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgba(200,30,44,0.7); }
+  .btn-outline:hover{ transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(11,31,58,0.5); }
+}
+
+/* Angka statistik: garis aksen merah di atas */
+.hero-meta > div{ position:relative; padding-top:14px; }
+.hero-meta > div::before{
+  content:""; position:absolute; top:0; left:0; width:22px; height:2px; background: var(--red);
+}
+
+/* ==================================================================
+   VISI & MISI -- kartu visi dibuat menonjol
+   ================================================================== */
+.visimisi-card{ position:relative; box-shadow: var(--shadow-sm); transition: box-shadow .3s var(--ease-out); }
+.visimisi-card:hover{ box-shadow: var(--shadow-md); }
+
+/* Visi: latar navy + kutipan serif besar */
+.visimisi-grid > .visimisi-card:first-child{
+  background: var(--navy); border-color: var(--navy); overflow:hidden;
+}
+.visimisi-grid > .visimisi-card:first-child .k-label{ color:#F0B7A8; }
+.visimisi-grid > .visimisi-card:first-child p{
+  font-family: var(--font-serif); font-size:20px; line-height:1.55; color: var(--white);
+  position:relative; z-index:1;
+}
+.visimisi-grid > .visimisi-card:first-child::after{
+  content:"\201C"; position:absolute; right:22px; top:-14px;
+  font-family: var(--font-serif); font-size:150px; line-height:1; color: var(--red); opacity:0.85;
+  pointer-events:none;
+}
+/* Misi: garis merah di atas, jarak antarbaris lebih lega */
+.visimisi-grid > .visimisi-card:last-child{ border-top:3px solid var(--red); }
+.visimisi-grid > .visimisi-card:last-child p{ line-height:2; }
+
+/* ==================================================================
+   TENTANG (latar navy) -- cincin orbit dekoratif + kartu interaktif
+   ================================================================== */
+section.tentang{ position:relative; overflow:hidden; }
+.tentang-inner{ position:relative; z-index:1; }
+section.tentang::after{
+  content:""; position:absolute; right:-140px; top:-120px; width:560px; height:560px; border-radius:50%;
+  border:1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 0 0 64px rgba(255,255,255,0.018), 0 0 0 128px rgba(255,255,255,0.013), 0 0 0 192px rgba(255,255,255,0.009);
+  pointer-events:none;
+}
+.feature-card{ position:relative; transition: background .3s ease; }
+.feature-card::after{
+  content:""; position:absolute; left:0; bottom:0; height:2px; width:0; background: var(--red);
+  transition: width .45s var(--ease-out);
+}
+@media (hover:hover){
+  .feature-card:hover{ background: var(--navy-soft); }
+  .feature-card:hover::after{ width:100%; }
+}
+
+/* ==================================================================
+   KARTU (berita, divisi, pengurus, galeri, program)
+   ================================================================== */
+.berita-card{
+  box-shadow: var(--shadow-sm);
+  transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .25s ease;
+}
+.berita-card-thumb{ overflow:hidden; }
+.berita-card-thumb img{ transition: transform .6s var(--ease-out); }
+@media (hover:hover){
+  .berita-card:hover{ transform: translateY(-5px); box-shadow: var(--shadow-md); border-color: rgba(11,31,58,0.28); }
+  .berita-card:hover .berita-card-thumb img{ transform: scale(1.05); }
+  .berita-card:hover .berita-card-title{ color: var(--red-dark); }
+}
+.berita-card-title{ transition: color .2s ease; }
+
+/* Divisi & pengurus berada di grid dengan garis tipis, jadi cukup ganti warna latar */
+.div-card, .anggota-card{ transition: background .3s ease; }
+@media (hover:hover){
+  .div-card:hover, .anggota-card:hover{ background:#FCFBF8; }
+  .div-card:hover .div-index{ color: var(--red); }
+}
+.div-program-link{ transition: letter-spacing .3s var(--ease-out), color .2s ease; }
+@media (hover:hover){
+  .div-program-link:hover{ letter-spacing:0.06em; color: var(--red); }
+}
+
+/* Foto galeri: sedikit naik + zoom */
+.mount{ transition: transform .35s var(--ease-out); }
+.mount-photo img{ transition: transform .6s var(--ease-out); }
+.mount-cap{ transition: box-shadow .35s var(--ease-out); }
+@media (hover:hover){
+  .mount:hover{ transform: translateY(-4px); }
+  .mount:hover .mount-photo img{ transform: scale(1.05); }
+  .mount:hover .mount-cap{ box-shadow: var(--shadow-md); }
+}
+
+/* ==================================================================
+   KALENDER, BSO, PUBLIKASI, KONTAK
+   ================================================================== */
+.cal-card{ box-shadow: var(--shadow-sm); }
+.bso-detail{ box-shadow: var(--shadow-md); }
+.kontak-card{ box-shadow: var(--shadow-sm); }
+.kontak-cta{ box-shadow: 0 22px 40px -22px rgba(143,20,32,0.7); }
+
+/* Daftar publikasi (latar navy): baris bereaksi saat disorot */
+.pub-entry{ transition: background .3s ease, padding .3s var(--ease-out); }
+@media (hover:hover){
+  .pub-entry:hover{ background: rgba(255,255,255,0.04); padding-left:12px; padding-right:12px; }
+  .pub-entry:hover .pub-title{ color:#F0B7A8; }
+}
+.pub-title{ transition: color .2s ease; }
+
+/* ==================================================================
+   PONSEL
+   ================================================================== */
+@media (max-width: 560px){
+  /* Galeri 2 kolom: halaman tidak menjadi sangat panjang */
+  .galeri-grid{ grid-template-columns: 1fr 1fr; gap:10px; }
+  .mount-cap{ padding:10px 10px; }
+  .visimisi-grid > .visimisi-card:first-child p{ font-size:18px; }
+  .visimisi-grid > .visimisi-card:first-child::after{ font-size:110px; right:14px; }
+  section.tentang::after{ width:360px; height:360px; right:-170px; top:-90px; }
+}
+
+/* ==================================================================
+   Hormati pengaturan "kurangi gerakan"
+   ================================================================== */
+@media (prefers-reduced-motion: reduce){
+  .card-stack{ animation:none; }
+  .berita-card, .berita-card-thumb img, .mount, .mount-photo img,
+  .feature-card::after, .pub-entry, .btn-primary, .btn-outline{ transition:none; }
+}

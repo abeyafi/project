@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./visual-upgrade.css";
 import { AdminProvider } from "../hooks/useAdmin";
 import AdminBar from "../components/AdminBar";
 import SecurityGuard from "../components/SecurityGuard";
